@@ -1,0 +1,2 @@
+detector_mad,incident_id_mad,start_time,end_time,baseline_mad,graph_mad,detector_if,incident_id_if,baseline_if,graph_if
+median_mad,DET_00001,1769915400000,1769915700000,Payment → Auth → Frontend,Payment → Auth → Database,isolation_forest,DET_00001,Payment → Database → Auth,Database → Payment → Auth

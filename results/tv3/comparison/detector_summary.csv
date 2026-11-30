@@ -1,0 +1,3 @@
+detector,score_rows,windows,services,edges,alerts,detected_episodes,ranked_episodes,changed_top1,alpha
+median_mad,1080,180,6,6,15,5,5,0,0.6
+isolation_forest,1080,180,6,6,6,2,2,1,0.6

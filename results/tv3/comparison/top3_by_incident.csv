@@ -1,0 +1,8 @@
+detector,incident_id,start_time,end_time,baseline,graph
+median_mad,DET_00001,1769915400000,1769915700000,Payment → Auth → Frontend,Payment → Auth → Database
+median_mad,DET_00002,1769919600000,1769919840000,Database → Auth → Frontend,Database → Auth → Frontend
+median_mad,DET_00003,1769922600000,1769922720000,Auth → Frontend → Payment,Auth → Frontend → Payment
+median_mad,DET_00004,1769923200000,1769923320000,Auth → Frontend → Database,Auth → Frontend → Database
+median_mad,DET_00005,1769923800000,1769923920000,Auth → Frontend → Database,Auth → Frontend → Database
+isolation_forest,DET_00001,1769915400000,1769915700000,Payment → Database → Auth,Database → Payment → Auth
+isolation_forest,DET_00002,1769916000000,1769916060000,Payment → Database → Inventory,Payment → Database → Inventory

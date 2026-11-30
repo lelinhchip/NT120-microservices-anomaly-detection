@@ -1,0 +1,43 @@
+incident_id,method,service_id,rank,score,A,P,explanation,detector
+DET_00001,baseline,Payment,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00001,baseline,Auth,2,0.03991024615178496,0.03991024615178496,,Điểm cục bộ A=0.040; không dùng đồ thị,median_mad
+DET_00001,baseline,Frontend,3,0.03991024615178496,0.03991024615178496,,Điểm cục bộ A=0.040; không dùng đồ thị,median_mad
+DET_00002,baseline,Database,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00002,baseline,Auth,2,0.11744733157300224,0.11744733157300224,,Điểm cục bộ A=0.117; không dùng đồ thị,median_mad
+DET_00002,baseline,Frontend,3,0.11744733157300224,0.11744733157300224,,Điểm cục bộ A=0.117; không dùng đồ thị,median_mad
+DET_00003,baseline,Auth,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00003,baseline,Frontend,2,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00003,baseline,Payment,3,0.10316074633275274,0.10316074633275274,,Điểm cục bộ A=0.103; không dùng đồ thị,median_mad
+DET_00004,baseline,Auth,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00004,baseline,Frontend,2,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00004,baseline,Database,3,0.04702783614166622,0.04702783614166622,,Điểm cục bộ A=0.047; không dùng đồ thị,median_mad
+DET_00005,baseline,Auth,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00005,baseline,Frontend,2,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,median_mad
+DET_00005,baseline,Database,3,0.051288120088205075,0.051288120088205075,,Điểm cục bộ A=0.051; không dùng đồ thị,median_mad
+DET_00001,graph,Payment,1,0.7921965064322047,1.0,0.48049126608051185,A=1.000; P=0.480; cạnh vào=1.000; cạnh ra=0.039; hỗ trợ từ caller=0.000,median_mad
+DET_00001,graph,Auth,2,0.03991024615178496,0.03991024615178496,0.03991024615178496,A=0.040; P=0.040; cạnh vào=0.040; cạnh ra=0.000; hỗ trợ từ caller=0.040,median_mad
+DET_00001,graph,Database,3,0.03901746783897626,0.03901746783897626,0.03901746783897626,A=0.039; P=0.039; cạnh vào=0.039; cạnh ra=0.000; hỗ trợ từ caller=0.039,median_mad
+DET_00002,graph,Database,1,0.8078815403924935,1.0,0.5197038509812338,A=1.000; P=0.520; cạnh vào=1.000; cạnh ra=0.000; hỗ trợ từ caller=0.039,median_mad
+DET_00002,graph,Auth,2,0.11744733157300224,0.11744733157300224,0.11744733157300224,A=0.117; P=0.117; cạnh vào=0.117; cạnh ra=0.000; hỗ trợ từ caller=0.117,median_mad
+DET_00002,graph,Frontend,3,0.07046839894380134,0.11744733157300224,0.0,A=0.117; P=0.000; cạnh vào=0.000; cạnh ra=0.117; hỗ trợ từ caller=0.000,median_mad
+DET_00003,graph,Auth,1,1.0,1.0,1.0,A=1.000; P=1.000; cạnh vào=1.000; cạnh ra=0.000; hỗ trợ từ caller=1.000,median_mad
+DET_00003,graph,Frontend,2,0.6,1.0,0.0,A=1.000; P=0.000; cạnh vào=0.000; cạnh ra=1.000; hỗ trợ từ caller=0.000,median_mad
+DET_00003,graph,Payment,3,0.08725302304775215,0.10316074633275274,0.06339143812025125,A=0.103; P=0.063; cạnh vào=0.103; cạnh ra=0.000; hỗ trợ từ caller=0.024,median_mad
+DET_00004,graph,Auth,1,1.0,1.0,1.0,A=1.000; P=1.000; cạnh vào=1.000; cạnh ra=0.000; hỗ trợ từ caller=1.000,median_mad
+DET_00004,graph,Frontend,2,0.6,1.0,0.0,A=1.000; P=0.000; cạnh vào=0.000; cạnh ra=1.000; hỗ trợ từ caller=0.000,median_mad
+DET_00004,graph,Database,3,0.0443939174901658,0.04702783614166622,0.04044303951291518,A=0.047; P=0.040; cạnh vào=0.047; cạnh ra=0.000; hỗ trợ từ caller=0.034,median_mad
+DET_00005,graph,Auth,1,1.0,1.0,1.0,A=1.000; P=1.000; cạnh vào=1.000; cạnh ra=0.000; hỗ trợ từ caller=1.000,median_mad
+DET_00005,graph,Frontend,2,0.6,1.0,0.0,A=1.000; P=0.000; cạnh vào=0.000; cạnh ra=1.000; hỗ trợ từ caller=0.000,median_mad
+DET_00005,graph,Database,3,0.04352671371932158,0.051288120088205075,0.03188460416599635,A=0.051; P=0.032; cạnh vào=0.051; cạnh ra=0.000; hỗ trợ từ caller=0.012,median_mad
+DET_00001,baseline,Payment,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,isolation_forest
+DET_00001,baseline,Database,2,0.736170708793617,0.736170708793617,,Điểm cục bộ A=0.736; không dùng đồ thị,isolation_forest
+DET_00001,baseline,Auth,3,0.4654307329532687,0.4654307329532687,,Điểm cục bộ A=0.465; không dùng đồ thị,isolation_forest
+DET_00002,baseline,Payment,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị,isolation_forest
+DET_00002,baseline,Database,2,0.6214526308760797,0.6214526308760797,,Điểm cục bộ A=0.621; không dùng đồ thị,isolation_forest
+DET_00002,baseline,Inventory,3,0.5365514057026971,0.5365514057026971,,Điểm cục bộ A=0.537; không dùng đồ thị,isolation_forest
+DET_00001,graph,Database,1,0.736170708793617,0.736170708793617,0.736170708793617,A=0.736; P=0.736; cạnh vào=0.736; cạnh ra=0.000; hỗ trợ từ caller=0.736,isolation_forest
+DET_00001,graph,Payment,2,0.6527658582412765,1.0,0.1319146456031915,A=1.000; P=0.132; cạnh vào=1.000; cạnh ra=0.736; hỗ trợ từ caller=0.000,isolation_forest
+DET_00001,graph,Auth,3,0.46543073295326864,0.4654307329532687,0.4654307329532687,A=0.465; P=0.465; cạnh vào=0.465; cạnh ra=0.000; hỗ trợ từ caller=0.465,isolation_forest
+DET_00002,graph,Payment,1,0.7913026529641717,1.0,0.4782566324104292,A=1.000; P=0.478; cạnh vào=1.000; cạnh ra=0.043; hỗ trợ từ caller=0.000,isolation_forest
+DET_00002,graph,Database,2,0.6044723858414032,0.6214526308760797,0.5790020182893885,A=0.621; P=0.579; cạnh vào=0.621; cạnh ra=0.000; hỗ trợ từ caller=0.537,isolation_forest
+DET_00002,graph,Inventory,3,0.32193084342161826,0.5365514057026971,0.0,A=0.537; P=0.000; cạnh vào=0.537; cạnh ra=0.621; hỗ trợ từ caller=0.000,isolation_forest
