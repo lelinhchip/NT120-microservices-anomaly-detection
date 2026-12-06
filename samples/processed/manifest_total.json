@@ -35,9 +35,7 @@
     16,
     17,
     18,
-    19
-  ],
-  "missing_shards": [
+    19,
     20,
     21,
     22,
@@ -117,7 +115,9 @@
     96,
     97,
     98,
-    99,
+    99
+  ],
+  "missing_shards": [
     100,
     101,
     102,
@@ -6741,10 +6741,10 @@
   ],
   "invalid_shards": {},
   "outside_target": [],
-  "source_rows": 260458550,
-  "edge_window_rows": 9041887,
-  "exact_duplicates_removed": 20529592,
-  "kept_rows": 195105326,
-  "zero_rt_rows": 77649082,
+  "source_rows": 1076695708,
+  "edge_window_rows": 37843870,
+  "exact_duplicates_removed": 128069131,
+  "kept_rows": 765783026,
+  "zero_rt_rows": 303058327,
   "negative_rt_rows": 0
 }
