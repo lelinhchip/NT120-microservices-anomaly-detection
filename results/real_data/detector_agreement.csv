@@ -1,0 +1,5 @@
+Category,Count,Percentage
+Both detectors,166,1.6533864541832668
+Median/MAD only,165,1.643426294820717
+Isolation Forest only,350,3.48605577689243
+Neither detector,9359,93.21713147410358
