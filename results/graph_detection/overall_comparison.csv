@@ -1,0 +1,3 @@
+detector,total_test_rows,scored_rows,unscored_rows,coverage_pct,alerts,alert_rate_pct,runtime_seconds
+Median/MAD,3807,3489,318,91.64696611505121,196,5.617655488678705,0.5524287000007462
+Isolation Forest,3807,3489,318,91.64696611505121,252,7.222699914015478,5.623314099997515

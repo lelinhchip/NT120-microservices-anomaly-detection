@@ -1,0 +1,65 @@
+{
+    "dataset": "Alibaba Microservices v2022",
+    "experiment_name": "Graph Anomaly Detection",
+    "status": "development_integration",
+    "source_shards": {
+        "start": 0,
+        "end": 99,
+        "count": 100
+    },
+    "selected_services": [
+        "S_32048416",
+        "S_112291435",
+        "S_119467097"
+    ],
+    "graph_selection": {
+        "source": "first_training_shard",
+        "min_edges": 5,
+        "max_edges": 30,
+        "min_nodes": 5,
+        "min_path_hops": 3
+    },
+    "reference_graph_source": "train_only",
+    "reference_edges": 152,
+    "observed_edges": 164,
+    "eligible_edges": 69,
+    "min_train_windows": 60,
+    "total_rows": 18474,
+    "detector_input_rows": 17157,
+    "window_ms": 60000,
+    "shard_ms": 180000,
+    "edge_keys": [
+        "service",
+        "caller",
+        "callee"
+    ],
+    "split": {
+        "train_end_ms": 10800000,
+        "validation_end_ms": 14400000,
+        "data_end_ms": 18000000
+    },
+    "feature": "latency_median",
+    "median_mad": {
+        "history_size": 30,
+        "min_samples": 20,
+        "epsilon": 1.0,
+        "threshold": 1.011736139214893,
+        "runtime_seconds": 0.5524287000007462
+    },
+    "isolation_forest": {
+        "min_samples": 60,
+        "n_estimators": 100,
+        "random_state": 42,
+        "directional": true,
+        "threshold": 0.5513399618891447,
+        "runtime_seconds": 5.623314099997515
+    },
+    "calibration": {
+        "source": "validation_only",
+        "method": "quantile",
+        "quantile": 0.95
+    },
+    "ground_truth_available": false,
+    "unscored_policy": "preserve_null",
+    "independent_final_test": false
+}
