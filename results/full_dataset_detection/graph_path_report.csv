@@ -1,0 +1,4 @@
+service,eligible_internal_nodes,eligible_internal_edges,max_directed_hops,example_path,supports_multihop,has_cycle
+S_112291435,41,78,5,MS_59108 -> MS_50260 -> MS_60571 -> MS_41518 -> MS_21313 -> MS_37918,True,True
+S_119467097,27,39,5,MS_13141 -> MS_31140 -> MS_26269 -> MS_41914 -> MS_54016 -> MS_62962,True,False
+S_32048416,33,43,4,MS_55191 -> MS_20664 -> MS_64889 -> MS_7951 -> MS_18750,True,True

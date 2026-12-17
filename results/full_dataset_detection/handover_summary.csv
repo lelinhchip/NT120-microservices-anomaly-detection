@@ -1,0 +1,5 @@
+file,detector,split,rows,alerts,size_mib
+tv3_mad_validation.parquet,mad,validation,254213,12676,1.8293733596801758
+tv3_mad_test.parquet,mad,test,251134,11981,1.756342887878418
+tv3_if_validation.parquet,if,validation,254213,12706,1.8300933837890625
+tv3_if_test.parquet,if,test,251134,12323,1.756953239440918

@@ -1,0 +1,12 @@
+,dtype,missing_values,missing_pct,unique_values
+service,category,0,0.0,3
+caller,category,0,0.0,126
+callee,category,0,0.0,182
+window_start,datetime64[us],0,0.0,20160
+window_start_ms,int64,0,0.0,20160
+n_obs,int64,0,0.0,39963
+n_rt_valid,int64,0,0.0,39963
+rt_mean,float64,0,0.0,395712
+rt_p50,float64,0,0.0,746
+rt_p95,float64,555907,44.97309253062889,5154
+latency_median,float64,0,0.0,746

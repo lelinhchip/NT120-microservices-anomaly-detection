@@ -25,3 +25,17 @@ __pycache__/
 .pytest_cache/
 data/raw/
 data/processed/
+
+# Full dataset
+samples/full_processed/
+
+# Intermediate checkpoints
+results/full_dataset_detection/extraction_checkpoints/
+results/full_dataset_detection/mad_raw_results.parquet
+results/full_dataset_detection/if_raw_results.parquet
+
+# Python cache and environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

@@ -1,0 +1,4 @@
+service,expected_test_windows,windows_with_scored_internal_edges,multihop_windows,max_hops,multihop_pct
+S_112291435,4032,4032,3420,5,84.82142857142857
+S_119467097,4032,4032,4022,5,99.75198412698413
+S_32048416,4032,4032,3541,4,87.82242063492063

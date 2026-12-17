@@ -1,0 +1,3 @@
+detector,validation_rows,threshold,validation_alert_rate_pct
+Median/MAD,254213,1.0,4.986369697851802
+Isolation Forest,254213,0.5428344453688294,4.998170825252839
