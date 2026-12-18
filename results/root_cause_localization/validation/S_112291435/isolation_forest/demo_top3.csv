@@ -1,0 +1,7 @@
+incident_id,method,service_id,rank,score,A,P,explanation
+DET_00488,baseline,MS_71983,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị
+DET_00488,baseline,MS_64490,2,0.806810110839167,0.806810110839167,,Điểm cục bộ A=0.807; không dùng đồ thị
+DET_00488,baseline,MS_60571,3,0.7808554649577762,0.7808554649577762,,Điểm cục bộ A=0.781; không dùng đồ thị
+DET_00488,graph,MS_71983,1,0.8,1.0,0.5,A=1.000; P=0.500; cạnh vào=1.000; cạnh ra=0.000; hỗ trợ từ caller=0.000
+DET_00488,graph,MS_60571,2,0.624684371966221,0.7808554649577762,0.3904277324788881,A=0.781; P=0.390; cạnh vào=0.781; cạnh ra=0.000; hỗ trợ từ caller=0.000
+DET_00488,graph,MS_64490,3,0.48408606650350017,0.806810110839167,0.0,A=0.807; P=0.000; cạnh vào=0.807; cạnh ra=0.807; hỗ trợ từ caller=0.000

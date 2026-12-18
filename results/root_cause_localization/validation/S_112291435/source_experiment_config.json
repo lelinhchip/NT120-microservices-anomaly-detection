@@ -1,0 +1,78 @@
+{
+    "experiment_name": "Full Dataset Graph Anomaly Detection",
+    "dataset": "Alibaba Cluster Trace Microservices v2022",
+    "source_shards": {
+        "start": 0,
+        "end": 6719,
+        "count": 6720
+    },
+    "source_total_rows": 3596609158,
+    "source_size_bytes": 48596776526,
+    "manifest": {
+        "verified": false,
+        "completed_shards": 100,
+        "schema_version": 2
+    },
+    "window_ms": 60000,
+    "shard_ms": 180000,
+    "total_windows": 20160,
+    "duration_days": 14.0,
+    "selected_services": [
+        "S_112291435",
+        "S_119467097",
+        "S_32048416"
+    ],
+    "selection_source": "previous_100_shard_experiment",
+    "scope": "three_fixed_service_graphs",
+    "reference_graph_source": "train_only",
+    "reference_edges": 349,
+    "observed_edges": 400,
+    "eligible_edges": 165,
+    "total_extracted_rows": 1236088,
+    "detector_input_rows": 1226356,
+    "min_train_windows": 60,
+    "edge_keys": [
+        "service",
+        "caller",
+        "callee"
+    ],
+    "split": {
+        "train_shards": 4032,
+        "validation_shards": 1344,
+        "test_shards": 1344,
+        "train_end_ms": 725760000,
+        "validation_end_ms": 967680000,
+        "data_end_ms": 1209600000
+    },
+    "median_mad": {
+        "history_size": 30,
+        "min_samples": 20,
+        "epsilon": 1.0,
+        "threshold": 1.0,
+        "runtime_seconds": 30.407411099993624
+    },
+    "isolation_forest": {
+        "min_samples": 60,
+        "n_estimators": 100,
+        "random_state": 42,
+        "directional": true,
+        "threshold": 0.5428344453688294,
+        "runtime_seconds": 16.650919800042175
+    },
+    "calibration": {
+        "source": "validation_only",
+        "method": "quantile",
+        "quantile": 0.95
+    },
+    "ground_truth_available": false,
+    "unscored_policy": "preserve_null",
+    "test_previously_used_for_development": false,
+    "versions": {
+        "python": "3.14.2",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "scikit_learn": "1.9.1",
+        "pyarrow": "26.0.1",
+        "networkx": "3.7"
+    }
+}

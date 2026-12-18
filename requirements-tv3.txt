@@ -1,0 +1,7 @@
+numpy
+pandas
+pyarrow
+networkx
+matplotlib
+ipython
+jupyterlab

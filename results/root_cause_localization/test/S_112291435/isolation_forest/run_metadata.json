@@ -1,0 +1,27 @@
+{
+  "detector": "isolation_forest",
+  "app_scope": "S_112291435",
+  "split": "test",
+  "alpha": 0.6,
+  "window_ms": 60000,
+  "seed": 42,
+  "scores_path": "/kaggle/input/datasets/katelynn1906/nt120-rca-inputs/tv3_if_test.parquet",
+  "scores_sha256": "21d09c5e6420bc377358fbe23d7dcb37977e5670a80df96a2baa81211f6fc636",
+  "graph_path": "/kaggle/input/datasets/katelynn1906/nt120-rca-inputs/call_graph.parquet",
+  "graph_sha256": "4eb932b5f4d05c7f90eefbec6dce886fc45845d0d26a3b8c108a9e5e0d836fbd",
+  "source_config_path": "/kaggle/input/datasets/katelynn1906/nt120-rca-inputs/experiment_config.json",
+  "labels_path": "",
+  "reference_edges": 142,
+  "observed_scored_edges": 81,
+  "observed_edges_outside_reference": 0,
+  "window_start_min_ms": 967680000,
+  "window_start_max_ms": 1209540000,
+  "graph_policy": "reference_edges_with_observed_scores; same candidates as baseline",
+  "evaluation": "unlabeled case study only",
+  "versions": {
+    "python": "3.13.18",
+    "pandas": "2.3.3",
+    "numpy": "2.1.3",
+    "networkx": "3.7"
+  }
+}

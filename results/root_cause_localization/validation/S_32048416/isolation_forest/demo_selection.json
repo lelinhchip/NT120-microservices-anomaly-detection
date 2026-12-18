@@ -1,0 +1,14 @@
+{
+  "app_scope": "S_32048416",
+  "split": "validation",
+  "detector": "isolation_forest",
+  "incident_id": "DET_00284",
+  "start_time_ms": 846720000,
+  "end_time_ms": 846900000,
+  "context_start_ms": 846120000,
+  "context_end_ms": 847500000,
+  "shared_interval": true,
+  "selection": "time_and_duration_only",
+  "requested_context_windows": 10,
+  "latency_unit": "đơn vị gốc"
+}

@@ -1,28 +1,44 @@
-# Khoanh vùng nguyên nhân (TV3)
+# Khoanh vùng microservice nghi vấn — TV3
 
-## Mục tiêu
-Xếp hạng Top-3 dịch vụ nghi vấn từ điểm bất thường của TV2; so sánh phương pháp không đồ thị và có đồ thị trên cùng khoảng sự cố.
+## Phạm vi
+Notebook `notebooks/03_root_cause_localization.ipynb` sử dụng điểm Median/MAD và Isolation Forest trên ba ứng dụng Alibaba: S_112291435, S_119467097, S_32048416. Đã có kết quả validation và test; alpha=0.6, seed=42, cửa sổ 60 giây.
 
-## Dữ liệu và cách chạy
-- Đầu vào hiện tại: `results/advanced_mad_scores.csv` và `results/advanced_if_scores.csv` (dữ liệu giả lập của TV2, không phải Alibaba).
-- Schema: `window_start, caller, callee, anomaly_score, is_anomaly`. Cửa sổ 60 giây, điểm cao hơn là bất thường hơn, cạnh caller → callee.
-- Cài Python và các thư viện pandas, numpy, networkx, matplotlib, ipython, jupyter; mở `notebooks/03_root_cause_localization.ipynb` và Run All. Trên Kaggle, thêm dataset chứa hai CSV trên. Có thể đặt biến môi trường `TV3_INPUT_DIR` để chỉ thư mục đầu vào và `TV3_OUTPUT_DIR` để chỉ nơi lưu kết quả.
-- Notebook xuất `tv3_tong_hop_results/` và ZIP tương ứng. Kết quả đã kiểm tra được lưu trong `results/tv3/`: hai thư mục detector chứa kết quả Kaggle gốc, `comparison/` chứa bảng tổng hợp tái lập từ hai CSV.
+## Đầu vào
+Lấy từ nhánh `feature/anomaly-detection`, thư mục `results/full_dataset_detection/`:
+- tv3_mad_validation.parquet, tv3_if_validation.parquet
+- tv3_mad_test.parquet, tv3_if_test.parquet
+- call_graph.parquet, experiment_config.json
+
+Không cần tải lại shard gốc. Hai CSV advanced_* là đầu vào giả lập v1, được giữ cho lịch sử.
+
+## Chạy trên Kaggle
+1. Import notebook; gắn dataset chứa sáu file trên. Accelerator=None.
+2. Trong cell cấu hình, chọn APP_SCOPE và RUN_SPLIT="validation", rồi Run All.
+3. Chạy lần lượt S_112291435, S_119467097, S_32048416 trong cùng session. Cell cuối tự gom ZIP khi đủ ba ứng dụng.
+4. Giữ phương pháp cố định, đổi RUN_SPLIT="test" và chạy lại ba ứng dụng.
+5. Tải ZIP trước khi kết thúc session; CSV tổng hợp được tạo riêng cho từng split.
+
+## Chạy cục bộ
+Cài `python -m pip install -r requirements-tv3.txt`, mở notebook trong Jupyter hoặc VS Code. Đặt TV3_INPUT_DIR trỏ đến thư mục chứa sáu file và TV3_OUTPUT_DIR đến nơi lưu kết quả. Nếu nhiều bản file trùng tên tồn tại, cần chỉ rõ TV3_INPUT_DIR.
 
 ## Phương pháp
-1. Gộp các cửa sổ cảnh báo liên tiếp thành khoảng sự cố [start, end).
-2. Lấy max anomaly score mỗi cạnh trong khoảng và chuẩn hóa min-max. Nếu mọi điểm bằng nhau thì gán 0.
-3. Baseline A(v): max điểm cạnh vào, nếu không có cạnh vào thì dùng max cạnh ra.
-4. Graph: I(v), O(v) là max điểm cạnh vào/ra (mặc định 0 khi không có cạnh). S(v) là max của min(A(u), s(u,v)) trên các caller u khác v, mặc định 0. P(v) = 0.5 max(I(v)-O(v),0) + 0.5 S(v). Xếp hạng theo R(v) = alpha A(v) + (1-alpha) P(v), alpha=0.6 khi chưa có nhãn. Đồng điểm sắp theo service_id.
-5. Khi có nhãn nguyên nhân độc lập: chọn alpha trên validation theo MRR, đánh giá Top-1, Top-3, MRR trên test; chưa báo cáo các chỉ số này cho dữ liệu hiện tại.
+Gộp cửa sổ cảnh báo liên tiếp thành các khoảng. Lấy max điểm theo cạnh trong mỗi khoảng rồi chuẩn hóa min-max. Baseline A(v) lấy max điểm cạnh vào, nếu không có thì dùng cạnh ra. Trường hợp mọi điểm cạnh bằng nhau được gán 0; đồng điểm phân xử theo ID.
 
-## Kết quả v1
-| Detector | Bản ghi | Cảnh báo | Khoảng sự cố | Đổi Top-1 khi có graph |
-|---|---:|---:|---:|---:|
-| Median/MAD | 1080 | 15 | 5 | 0 |
-| Isolation Forest | 1080 | 6 | 2 | 1 |
+Thành phần graph chỉ dùng cạnh có điểm trong khoảng và thuộc graph tham chiếu từ train; giữ cùng ứng viên với baseline. Với I/O là max điểm cạnh vào/ra và U(v)=max min(A(u),s(u,v)) trên caller u khác v:
+- P(v)=0.5*max(I(v)-O(v),0)+0.5*U(v)
+- R(v)=0.6*A(v)+0.4*P(v)
 
-Khoảng chung 01/02/2026 03:10–03:15 (UTC quy ước): Median/MAD xếp Payment đầu tiên ở cả hai phương pháp; Isolation Forest đổi từ Payment sang Database khi dùng graph. Các bảng xếp hạng và khoảng sự cố đã được đối chiếu với kết quả Kaggle trên toàn bộ 2160 bản ghi.
+Đây là heuristic hỗ trợ điều tra. Đóng góp graph bằng 0 không khẳng định dịch vụ bình thường. Cạnh/cửa sổ thiếu dữ liệu không được điền thành bình thường.
 
-## Giới hạn và bước tiếp theo
-Chưa có nhãn nguyên nhân xác minh; không kết luận graph hay detector nào chính xác hơn. Đồ thị hiện dựng từ cạnh quan sát trong sự cố. Cần tích hợp latency, call graph và phạm vi ứng dụng từ TV1, điểm bất thường trên Alibaba từ TV2; thống nhất nhãn độc lập và kiểm tra lại giả định chuẩn hóa, cửa sổ thời gian, độ phủ graph. Không so sánh trực tiếp độ lớn điểm giữa hai detector.
+## Kết quả và demo
+- [Kết quả chi tiết](TV3_RESULTS.md)
+- [Validation](../results/root_cause_localization/validation/all_apps_summary.csv)
+- [Test](../results/root_cause_localization/test/all_apps_summary.csv)
+- [Tất cả lượt chạy](../results/root_cause_localization/all_splits_summary.csv)
+
+Demo S_119467097/test: Isolation Forest dùng DET_00141; baseline ưu tiên MS_72770, graph ưu tiên MS_37691. Xem demo_top3.csv, incident_timeline.png và incident_graph.png trong thư mục detector tương ứng. Khoảng demo trùng thời gian với Median/MAD DET_00410 và có 10 phút ngữ cảnh trước/sau.
+
+## Giới hạn
+Chưa có nhãn nguyên nhân độc lập nên chưa báo cáo Top-1/Top-3 Accuracy hoặc MRR. Đổi Top-1 chỉ là thay đổi thứ hạng. Đơn vị latency hiện ghi đơn vị gốc, cần xác minh với TV1. Thí nghiệm có nhãn RCAEval mới là hướng bổ sung, chưa được triển khai/chạy trong lần bàn giao này.
+
+Kết quả `results/tv3/` cũ là dữ liệu giả lập v1 và được giữ làm lịch sử.

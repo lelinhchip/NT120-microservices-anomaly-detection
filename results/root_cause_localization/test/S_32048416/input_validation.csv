@@ -1,0 +1,3 @@
+app_scope,split,detector,rows,alerts,window_start_min_ms,window_start_max_ms,status
+S_32048416,test,median_mad,81691,1077,967680000,1209540000,passed
+S_32048416,test,isolation_forest,81691,2680,967680000,1209540000,passed
