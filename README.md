@@ -15,6 +15,7 @@ Trên 20 case test, Median/MAD + graph đạt Top-1/Top-3/MRR là 40%/55%/0.545;
 ## Bắt đầu với dữ liệu Alibaba
 - [Mô tả bài toán](docs/problem_statement.md)
 - [Phương pháp và hướng dẫn chạy TV3](docs/localization_method.md)
+- [Script xếp hạng độc lập và kiểm tra tương đương](docs/localization_script.md)
 - [Kết quả TV3 và giới hạn](docs/TV3_RESULTS.md)
 - [Notebook TV3](notebooks/03_root_cause_localization.ipynb)
 - [Bảng tổng hợp validation/test](results/root_cause_localization/all_splits_summary.csv)
@@ -27,4 +28,3 @@ Cài thư viện cục bộ bằng `python -m pip install -r requirements-tv3.tx
 Kết quả Alibaba nằm ở `results/root_cause_localization/{validation,test}/<APP_SCOPE>/`. Mỗi ứng dụng có Top-3, khoảng phát hiện, thông tin chạy và dữ liệu/hình demo cho từng detector. ZIP và bảng ranking đầy đủ được tái tạo từ notebook.
 
 `results/tv3/` và các CSV advanced_* là thí nghiệm giả lập v1 trước đây.
-

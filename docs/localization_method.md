@@ -21,6 +21,13 @@ Không cần tải lại shard gốc. Hai CSV advanced_* là đầu vào giả l
 ## Chạy cục bộ
 Cài `python -m pip install -r requirements-tv3.txt`, mở notebook trong Jupyter hoặc VS Code. Đặt TV3_INPUT_DIR trỏ đến thư mục chứa sáu file và TV3_OUTPUT_DIR đến nơi lưu kết quả. Nếu nhiều bản file trùng tên tồn tại, cần chỉ rõ TV3_INPUT_DIR.
 
+## Script xếp hạng độc lập
+`src/localization/ranking.py` chứa các hàm tách từ notebook; chạy qua
+`python scripts/rank_root_causes.py --help`. Script nhận điểm của một detector,
+graph train và tùy chọn bảng khoảng thời gian; xuất baseline, graph và Top-3.
+Xem [schema, lệnh CMD và kiểm tra đối chiếu](localization_script.md).
+Công thức, tập ứng viên, xử lý đồng điểm và giải thích giữ như bản đã chạy.
+
 ## Phương pháp
 Gộp cửa sổ cảnh báo liên tiếp thành các khoảng. Lấy max điểm theo cạnh trong mỗi khoảng rồi chuẩn hóa min-max. Baseline A(v) lấy max điểm cạnh vào, nếu không có thì dùng cạnh ra. Trường hợp mọi điểm cạnh bằng nhau được gán 0; đồng điểm phân xử theo ID.
 
@@ -47,4 +54,3 @@ Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập nên không báo 
 Xem [notebook RCAEval](../notebooks/04_rcaeval_localization_evaluation.ipynb), [hướng dẫn tái lập và kết quả gốc](../results/rcaeval/README.md), [báo cáo có nhãn](RCAEval_RESULTS.md). Giao thức RCAEval dùng cửa sổ 5 giây và có khác biệt với pipeline Alibaba ở trên; chỉ số được báo cáo riêng.
 
 Kết quả `results/tv3/` cũ là dữ liệu giả lập v1 và được giữ làm lịch sử.
-

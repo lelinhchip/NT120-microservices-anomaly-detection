@@ -98,7 +98,7 @@ Baseline ưu tiên MS_72770; phương pháp có graph ưu tiên MS_37691. Khi th
 | So sánh có/không graph | Cùng ứng viên/khoảng; bảng thay đổi thứ hạng | Đã có so sánh mô tả |
 | Đánh giá localization có nhãn | RCAEval: 10 case validation, 20 case test; Top-1/Top-3/MRR | Đã chạy và bàn giao riêng; Alibaba vẫn không có nhãn độc lập |
 | Demo latency, graph, ứng viên | Hình, demo_context.csv, demo_top3.csv | Đã tạo; cần chuẩn bị trình bày |
-| Script xếp hạng | Hiện triển khai trong notebook | Nên tách module nếu phân công yêu cầu script riêng |
+| Script xếp hạng | `src/localization/ranking.py`, `scripts/rank_root_causes.py` | Đã tách module/CLI; có kiểm tra đối chiếu notebook và output RCAEval |
 | Mã nguồn, hướng dẫn và báo cáo | Notebook, tài liệu và kết quả trong nhánh root-cause | Đã đưa vào phần bàn giao này |
 
 ## 9. Các bước tiếp theo
@@ -107,12 +107,13 @@ Baseline ưu tiên MS_72770; phương pháp có graph ưu tiên MS_37691. Khi th
 2. Hoàn thiện đơn vị latency với TV1 và ghi rõ phạm vi chỉ ba ứng dụng/các cạnh được chấm điểm.
 3. Dùng tình huống mục 7 để viết phần phân tích và chuẩn bị demo ngắn: đầu vào, latency, baseline Top-3, graph Top-3, lý do đổi thứ hạng và giới hạn kết luận.
 4. Phần đánh giá có nhãn đã bổ sung bằng RCAEval: xem [báo cáo](RCAEval_RESULTS.md). Trình bày riêng với Alibaba không nhãn; giữ case không có dự đoán trong mẫu số và nêu giới hạn của tập con nhỏ, một hệ thống.
-5. Bàn giao notebook cuối, module/script nếu cần, hướng dẫn chạy, CSV tổng hợp và hình minh họa lên nhánh feature/root-cause-localization. Tạo PR để nhóm rà soát phần bàn giao.
+5. Notebook, module/script xếp hạng, hướng dẫn chạy, CSV tổng hợp và hình minh họa đã có trong nhánh feature/root-cause-localization. Tạo PR nếu nhóm tích hợp phần bàn giao vào main.
 
 ## 10. Tệp bàn giao
 
 - `notebooks/03_root_cause_localization.ipynb`: notebook cuối đã chạy và mô tả đúng dữ liệu thật.
-- `src/localization/`: tách các hàm xếp hạng và xử lý khoảng nếu nhóm yêu cầu script riêng.
+- `src/localization/`, `scripts/rank_root_causes.py`: module và CLI xếp hạng độc lập, giữ công thức đã chạy; xem [hướng dẫn script](localization_script.md).
+- `tests/test_localization.py`: kiểm tra công thức, hành vi và đối chiếu 120 bảng hạng từ 30 case RCAEval đã lưu.
 - `results/root_cause_localization/validation/` và `results/root_cause_localization/test/`: bảng tổng hợp, cấu hình và hình được chọn; không cần đưa đồng thời cả ZIP lẫn bản giải nén nếu trùng nội dung.
 - `docs/TV3_RESULTS.md`: phương pháp, bảng kết quả, tình huống demo và hạn chế.
 
@@ -124,4 +125,3 @@ Kết luận riêng cho thí nghiệm Alibaba có thể dùng: “Nhóm đã tí
 Hai gói ZIP gốc và bảng xếp hạng đầy đủ được giữ ở bản tải về. Git lưu Top-3, các khoảng phát hiện, hình và dữ liệu demo, metadata, cấu hình nguồn và bảng tổng hợp. Notebook tái tạo bảng xếp hạng đầy đủ khi chạy. results/tv3/ là thí nghiệm giả lập v1 lịch sử; kết quả Alibaba nằm trong results/root_cause_localization/.
 
 artifact_manifest.json ghi SHA-256 của hai ZIP nguồn và notebook tải về. Notebook trong repo bổ sung cell gom gói khi đủ ba ứng dụng; công thức xếp hạng giữ nguyên.
-
