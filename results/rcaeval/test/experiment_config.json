@@ -1,0 +1,30 @@
+{
+  "protocol": "nt120-rcaeval-casewise-v1",
+  "dataset": "RE2-OB",
+  "faults": [
+    "cpu",
+    "delay"
+  ],
+  "window_ms": 5000,
+  "normal_train_fraction": 0.6666666666666666,
+  "min_train_windows": 60,
+  "min_calibration_windows": 20,
+  "mad_history": 30,
+  "mad_min_samples": 20,
+  "mad_epsilon_ms": 0.001,
+  "if_n_estimators": 100,
+  "seed": 42,
+  "calibration_quantile": 0.95,
+  "alpha": 0.6,
+  "eval_seconds": 180,
+  "tv2_commit": "9730bcc3342704a553a3d0d1c9dcfd0c7819991f",
+  "tv3_commit": "5849a7adeae3c5993f70d12e88fe6678338ac3fc",
+  "hf_repo": "phamquiluan/RCAEval",
+  "hf_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "pipeline_sha256": "b3ec6ada40b535c836d778d62766e62fcd08642304670ca3ecc6c08d1233fd7b",
+  "python": "3.13.18",
+  "pandas": "2.3.3",
+  "numpy": "2.1.3",
+  "networkx": "3.7",
+  "sklearn": "1.6.1"
+}

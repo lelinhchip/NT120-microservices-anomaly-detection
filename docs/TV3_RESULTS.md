@@ -2,11 +2,13 @@
 
 Ngày tổng hợp: 18/12/2026. Nguồn: hai gói kết quả người dùng cung cấp, `TV3_ALL_VALIDATION.zip` và `TV3_ALL_TEST.zip`.
 
+Cập nhật 20/12/2026: đã bổ sung [đánh giá RCAEval có nhãn](RCAEval_RESULTS.md), gồm 10 case validation và 20 case test; [output đầy đủ](../results/rcaeval/README.md). Các bảng Alibaba bên dưới giữ nguyên.
+
 ## 1. Trạng thái
 
 Đã có đủ sáu lần chạy theo ứng dụng/split: ba ứng dụng trên validation và ba ứng dụng trên test. Mỗi lần xử lý riêng Median/MAD và Isolation Forest, tổng cộng 12 tổ hợp ứng dụng–detector–split.
 
-Đã triển khai baseline không graph, heuristic có graph, xuất Top-3 kèm lý do, bảng so sánh thứ hạng và demo latency/graph. Các kết quả chưa có nhãn nguyên nhân độc lập. Phần đánh giá độ đúng của localization còn cần thí nghiệm có nguyên nhân biết trước nếu báo cáo Top-1/Top-3 Accuracy hoặc MRR.
+Đã triển khai baseline không graph, heuristic có graph, xuất Top-3 kèm lý do, bảng so sánh thứ hạng và demo latency/graph. Các kết quả Alibaba chưa có nhãn nguyên nhân độc lập. Phần đánh giá Top-1/Top-3/MRR đã được bổ sung riêng trên RCAEval; không dùng các chỉ số RCAEval để suy ra accuracy của Alibaba.
 
 ## 2. Phạm vi và cấu hình
 
@@ -94,7 +96,7 @@ Baseline ưu tiên MS_72770; phương pháp có graph ưu tiên MS_37691. Khi th
 | Phương pháp kết hợp graph | Bảng ranking method=graph, metadata và điểm thành phần | Đã triển khai và chạy |
 | Top-3 và lý do | root_cause_top3.csv, explanation | Đã có |
 | So sánh có/không graph | Cùng ứng viên/khoảng; bảng thay đổi thứ hạng | Đã có so sánh mô tả |
-| Đánh giá localization có nhãn | Chưa có root_cause_service độc lập | Còn thiếu nếu yêu cầu đo độ chính xác |
+| Đánh giá localization có nhãn | RCAEval: 10 case validation, 20 case test; Top-1/Top-3/MRR | Đã chạy và bàn giao riêng; Alibaba vẫn không có nhãn độc lập |
 | Demo latency, graph, ứng viên | Hình, demo_context.csv, demo_top3.csv | Đã tạo; cần chuẩn bị trình bày |
 | Script xếp hạng | Hiện triển khai trong notebook | Nên tách module nếu phân công yêu cầu script riêng |
 | Mã nguồn, hướng dẫn và báo cáo | Notebook, tài liệu và kết quả trong nhánh root-cause | Đã đưa vào phần bàn giao này |
@@ -104,7 +106,7 @@ Baseline ưu tiên MS_72770; phương pháp có graph ưu tiên MS_37691. Khi th
 1. Đóng băng notebook và giữ hai ZIP nguồn; không điều chỉnh alpha trên test hiện có rồi gọi kết quả mới là test độc lập.
 2. Hoàn thiện đơn vị latency với TV1 và ghi rõ phạm vi chỉ ba ứng dụng/các cạnh được chấm điểm.
 3. Dùng tình huống mục 7 để viết phần phân tích và chuẩn bị demo ngắn: đầu vào, latency, baseline Top-3, graph Top-3, lý do đổi thứ hạng và giới hạn kết luận.
-4. Hoàn thiện phần đánh giá: nếu cần Top-1/Top-3 Accuracy hoặc MRR, bổ sung bộ sự cố có nhãn nguyên nhân độc lập, ví dụ thực nghiệm kiểm soát trên một hệ thống có lỗi biết trước. Báo cáo riêng với kết quả Alibaba không nhãn. Nếu không bổ sung, phạm vi kết luận phải giới hạn ở nghiên cứu tình huống và thay đổi thứ hạng.
+4. Phần đánh giá có nhãn đã bổ sung bằng RCAEval: xem [báo cáo](RCAEval_RESULTS.md). Trình bày riêng với Alibaba không nhãn; giữ case không có dự đoán trong mẫu số và nêu giới hạn của tập con nhỏ, một hệ thống.
 5. Bàn giao notebook cuối, module/script nếu cần, hướng dẫn chạy, CSV tổng hợp và hình minh họa lên nhánh feature/root-cause-localization. Tạo PR để nhóm rà soát phần bàn giao.
 
 ## 10. Tệp bàn giao
@@ -114,7 +116,7 @@ Baseline ưu tiên MS_72770; phương pháp có graph ưu tiên MS_37691. Khi th
 - `results/root_cause_localization/validation/` và `results/root_cause_localization/test/`: bảng tổng hợp, cấu hình và hình được chọn; không cần đưa đồng thời cả ZIP lẫn bản giải nén nếu trùng nội dung.
 - `docs/TV3_RESULTS.md`: phương pháp, bảng kết quả, tình huống demo và hạn chế.
 
-Kết luận có thể dùng: “Nhóm đã tích hợp điểm bất thường và graph tham chiếu để xếp hạng microservice nghi vấn cho ba ứng dụng trên validation và test. Kết hợp graph làm thay đổi thứ tự ưu tiên kiểm tra ở một phần các khoảng bất thường. Do thiếu nhãn nguyên nhân độc lập, thí nghiệm chưa xác định được mức cải thiện độ chính xác khoanh vùng.”
+Kết luận riêng cho thí nghiệm Alibaba có thể dùng: “Nhóm đã tích hợp điểm bất thường và graph tham chiếu để xếp hạng microservice nghi vấn cho ba ứng dụng trên validation và test. Kết hợp graph làm thay đổi thứ tự ưu tiên kiểm tra ở một phần các khoảng bất thường. Do thiếu nhãn nguyên nhân độc lập, thí nghiệm chưa xác định được mức cải thiện độ chính xác khoanh vùng.”
 
 
 ## 11. Bố trí dữ liệu trong Git
@@ -122,3 +124,4 @@ Kết luận có thể dùng: “Nhóm đã tích hợp điểm bất thường 
 Hai gói ZIP gốc và bảng xếp hạng đầy đủ được giữ ở bản tải về. Git lưu Top-3, các khoảng phát hiện, hình và dữ liệu demo, metadata, cấu hình nguồn và bảng tổng hợp. Notebook tái tạo bảng xếp hạng đầy đủ khi chạy. results/tv3/ là thí nghiệm giả lập v1 lịch sử; kết quả Alibaba nằm trong results/root_cause_localization/.
 
 artifact_manifest.json ghi SHA-256 của hai ZIP nguồn và notebook tải về. Notebook trong repo bổ sung cell gom gói khi đủ ba ứng dụng; công thức xếp hạng giữ nguyên.
+

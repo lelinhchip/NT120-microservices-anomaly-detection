@@ -3,9 +3,16 @@
 Đồ án NT120: phân tích dữ liệu lời gọi, phát hiện bất thường và xếp hạng Top-3 microservice cần kiểm tra.
 
 ## Trạng thái
-TV3 đã tích hợp dữ liệu Alibaba của TV2, chạy Median/MAD và Isolation Forest cho ba ứng dụng trên validation/test, so sánh baseline và heuristic có graph, và xuất demo latency/graph. Chưa có nhãn nguyên nhân độc lập nên chưa đo độ chính xác localization.
+TV3 đã tích hợp dữ liệu Alibaba của TV2, chạy Median/MAD và Isolation Forest cho ba ứng dụng trên validation/test, so sánh baseline và heuristic có graph, và xuất demo latency/graph. Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập. Đã bổ sung thí nghiệm RCAEval có nhãn: 10 case validation và 20 case test, báo cáo Top-1/Top-3/MRR riêng; không gán độ chính xác này cho Alibaba.
 
-## Bắt đầu
+## Đánh giá RCAEval có nhãn
+- [Notebook RCAEval batch](notebooks/04_rcaeval_localization_evaluation.ipynb)
+- [Báo cáo giao thức, kết quả và giới hạn](docs/RCAEval_RESULTS.md)
+- [ZIP gốc, CSV tổng hợp và hướng dẫn tái lập](results/rcaeval/README.md)
+
+Trên 20 case test, Median/MAD + graph đạt Top-1/Top-3/MRR là 40%/55%/0.545; IF + graph đạt 35%/55%/0.505. Một case thiếu đủ thời gian quan sát vẫn được tính 0 trong mẫu số. Chạy notebook bằng CPU và bật Internet.
+
+## Bắt đầu với dữ liệu Alibaba
 - [Mô tả bài toán](docs/problem_statement.md)
 - [Phương pháp và hướng dẫn chạy TV3](docs/localization_method.md)
 - [Kết quả TV3 và giới hạn](docs/TV3_RESULTS.md)
@@ -20,3 +27,4 @@ Cài thư viện cục bộ bằng `python -m pip install -r requirements-tv3.tx
 Kết quả Alibaba nằm ở `results/root_cause_localization/{validation,test}/<APP_SCOPE>/`. Mỗi ứng dụng có Top-3, khoảng phát hiện, thông tin chạy và dữ liệu/hình demo cho từng detector. ZIP và bảng ranking đầy đủ được tái tạo từ notebook.
 
 `results/tv3/` và các CSV advanced_* là thí nghiệm giả lập v1 trước đây.
+

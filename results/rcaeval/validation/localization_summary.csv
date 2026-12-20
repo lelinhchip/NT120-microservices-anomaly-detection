@@ -1,0 +1,5 @@
+detector,method,planned_cases,completed_cases,technical_errors,status,Top1,Top3,MRR,candidate_coverage,chance_Top1,chance_Top3
+median_mad,baseline,10,10,0,complete,0.2,0.4,0.40428571428571425,1.0,0.14285714285714285,0.42857142857142855
+median_mad,graph,10,10,0,complete,0.3,0.4,0.4685714285714285,1.0,0.14285714285714285,0.42857142857142855
+isolation_forest,baseline,10,10,0,complete,0.2,0.3,0.38261904761904764,1.0,0.14285714285714285,0.42857142857142855
+isolation_forest,graph,10,10,0,complete,0.2,0.4,0.41,1.0,0.14285714285714285,0.42857142857142855

@@ -39,6 +39,12 @@ Thành phần graph chỉ dùng cạnh có điểm trong khoảng và thuộc gr
 Demo S_119467097/test: Isolation Forest dùng DET_00141; baseline ưu tiên MS_72770, graph ưu tiên MS_37691. Xem demo_top3.csv, incident_timeline.png và incident_graph.png trong thư mục detector tương ứng. Khoảng demo trùng thời gian với Median/MAD DET_00410 và có 10 phút ngữ cảnh trước/sau.
 
 ## Giới hạn
-Chưa có nhãn nguyên nhân độc lập nên chưa báo cáo Top-1/Top-3 Accuracy hoặc MRR. Đổi Top-1 chỉ là thay đổi thứ hạng. Đơn vị latency hiện ghi đơn vị gốc, cần xác minh với TV1. Thí nghiệm có nhãn RCAEval mới là hướng bổ sung, chưa được triển khai/chạy trong lần bàn giao này.
+Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập nên không báo cáo Top-1/Top-3 Accuracy hoặc MRR cho Alibaba. Đổi Top-1 chỉ là thay đổi thứ hạng. Đơn vị latency Alibaba hiện ghi đơn vị gốc, cần xác minh với TV1.
+
+## Thí nghiệm bổ sung RCAEval có nhãn
+Đã hoàn tất 10 case validation và 20 case test trên tập con RE2-OB, lỗi CPU/delay. Dùng normal trước sự cố để fit/calibrate riêng từng case; chấm trên 180 giây đầu của khoảng sự cố biết trước. Một case test thiếu đủ thời gian quan sát không xuất hạng và vẫn được tính 0.
+
+Xem [notebook RCAEval](../notebooks/04_rcaeval_localization_evaluation.ipynb), [hướng dẫn tái lập và kết quả gốc](../results/rcaeval/README.md), [báo cáo có nhãn](RCAEval_RESULTS.md). Giao thức RCAEval dùng cửa sổ 5 giây và có khác biệt với pipeline Alibaba ở trên; chỉ số được báo cáo riêng.
 
 Kết quả `results/tv3/` cũ là dữ liệu giả lập v1 và được giữ làm lịch sử.
+

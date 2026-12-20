@@ -5,3 +5,6 @@ networkx
 matplotlib
 ipython
 jupyterlab
+scikit-learn
+huggingface_hub
+
