@@ -5,6 +5,24 @@
 ## Trạng thái
 TV3 đã tích hợp dữ liệu Alibaba của TV2, chạy Median/MAD và Isolation Forest cho ba ứng dụng trên validation/test, so sánh baseline và heuristic có graph, và xuất demo latency/graph. Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập. Đã bổ sung thí nghiệm RCAEval có nhãn: 10 case validation và 20 case test, báo cáo Top-1/Top-3/MRR riêng; không gán độ chính xác này cho Alibaba.
 
+## Chạy demo Streamlit
+
+Nhánh `feature/root-cause-localization` đã có mô hình Isolation Forest cho 165 cạnh của ba ứng dụng Alibaba, mẫu test 180 giây và ba ca RCAEval. Demo chạy trên CPU. Lần đầu, mở PowerShell tại thư mục gốc repo trên Windows với Python 3.10.
+
+```powershell
+py -3.10 -m venv streamlit_demo\.venv
+.\streamlit_demo\.venv\Scripts\python.exe -m pip install -r streamlit_demo\requirements.txt
+.\streamlit_demo\RUN.cmd
+```
+
+Những lần sau chỉ cần mở `streamlit_demo\RUN.cmd`. Trên Minato có thể dùng ngay môi trường đã cài sẵn. Nếu trình duyệt chưa tự mở, truy cập [Streamlit trên máy đang chạy](http://127.0.0.1:8512/).
+
+1. **Alibaba** — Chọn **Alibaba · Mô hình đã lưu** → **Mẫu test 180 giây** → **Nạp mô hình và chấm điểm** — Với `S_119467097`, kiểm tra 67 dòng, 9 cảnh báo và Top-1 chuyển từ `MS_72770` sang `MS_37691` khi dùng đồ thị. Mẫu này chưa có nhãn nguyên nhân độc lập.
+2. **Thử tải tệp** — Trong cùng chế độ, chọn **Tải dữ liệu Alibaba mới** và đưa [Alibaba_IF_180s.csv](streamlit_demo/examples/Alibaba_IF_180s.csv) vào. Tệp chỉ chứa dữ liệu đầu vào của cùng khoảng test. Kết quả phải trùng bước 1.
+3. **RCAEval** — Chọn **Dữ liệu mẫu** → `RCA_0006`. Xem 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest, rồi bật đối chiếu nhãn thật. Ứng dụng huấn luyện riêng theo dữ liệu trước sự cố của ca này.
+
+Xem [hướng dẫn đầy đủ](streamlit_demo/README.md) để chạy trên macOS/Linux, kiểm thử hoặc huấn luyện lại. Chỉ dùng tệp `.joblib` từ nguồn tin cậy.
+
 ## Đánh giá RCAEval có nhãn
 - [Notebook RCAEval batch](notebooks/04_rcaeval_localization_evaluation.ipynb)
 - [Báo cáo giao thức, kết quả và giới hạn](docs/RCAEval_RESULTS.md)
