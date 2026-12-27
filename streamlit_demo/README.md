@@ -13,11 +13,20 @@ python -m pip install -r streamlit_demo/requirements.txt
 python -m streamlit run streamlit_demo/app.py --server.address 127.0.0.1 --server.port 8512
 ```
 
+## Điều hướng dashboard
+
+- **Overview** xem KPI, phạm vi và chất lượng dữ liệu.
+- **Anomaly Detection** so sánh detector và xem biểu đồ theo từng cạnh.
+- **Root Cause Analysis** chọn incident, phương pháp xếp hạng, graph, giải thích và xuất kết quả.
+- **Evaluation** xem kết quả thực nghiệm đã lưu, gồm RCAEval, Failure Analysis, Ablation Study và Alibaba Multi-hop.
+
+Sidebar dùng chung nguồn và detector đang quan sát. Dùng **Chạy phân tích** khi đổi dữ liệu đã tải hoặc muốn tính lại. [Thiết kế và kịch bản demo](../docs/STREAMLIT_UI_REDESIGN.md).
+
 ## Alibaba với mô hình đã lưu
 
-1. Mở [chế độ Alibaba](http://127.0.0.1:8512/?mode=alibaba) và mở **Xem tệp mô hình và cấu hình đã lưu**. [current.json](models/current.json) ghi số mô hình, ngưỡng, phiên bản scikit-learn và SHA-256. Gói Joblib chứa cây đã học, trung vị train theo từng cạnh và đồ thị tham chiếu. Chỉ nạp model từ repo hoặc máy tin cậy.
-2. Giữ **Mẫu test 180 giây** rồi nhấn **Nạp mô hình và chấm điểm**. Ứng dụng đọc [67 dòng đầu vào](examples/Alibaba_IF_180s.csv) của `S_119467097` trong khoảng [1112100000, 1112280000) ms. Mỗi dòng thể hiện một cạnh trong cửa sổ 60 giây. Ứng dụng gọi `score_samples` trên mô hình đã lưu, giữ điểm khi độ trễ vượt trung vị train và cảnh báo khi điểm lớn hơn 0,5428344453688294. Kết quả dự kiến có 26 cạnh, 9 cảnh báo.
-3. Chọn **Toàn bộ test · đối chiếu cũ** để so sánh Top-3 của phiên bản cũ. Baseline lần lượt là `MS_72770`, `MS_13141`, `MS_37691`. Đồ thị ưu tiên `MS_37691`, `MS_72770`, `MS_28758`. Đây là thứ tự kiểm tra đề xuất vì Alibaba thiếu nhãn nguyên nhân độc lập.
+1. Mở [chế độ Alibaba](http://127.0.0.1:8512/?mode=alibaba) và mở **Cấu hình nâng cao · mô hình Alibaba**. [current.json](models/current.json) ghi số mô hình, ngưỡng, phiên bản scikit-learn và SHA-256. Gói Joblib chứa cây đã học, trung vị train theo từng cạnh và đồ thị tham chiếu. Chỉ nạp model từ repo hoặc máy tin cậy.
+2. Giữ **Mẫu test 180 giây** rồi nhấn **Chạy phân tích**. Ứng dụng đọc [67 dòng đầu vào](examples/Alibaba_IF_180s.csv) của `S_119467097` trong khoảng [1112100000, 1112280000) ms. Mỗi dòng thể hiện một cạnh trong cửa sổ 60 giây. Ứng dụng gọi `score_samples` trên mô hình đã lưu, giữ điểm khi độ trễ vượt trung vị train và cảnh báo khi điểm lớn hơn 0,5428344453688294. Kết quả dự kiến có 26 cạnh, 9 cảnh báo.
+3. Ở **Root Cause Analysis**, chọn **Toàn bộ test · đối chiếu cũ** để so sánh Top-3 của phiên bản cũ. Baseline lần lượt là `MS_72770`, `MS_13141`, `MS_37691`. Đồ thị ưu tiên `MS_37691`, `MS_72770`, `MS_28758`. Đây là thứ tự kiểm tra đề xuất vì Alibaba thiếu nhãn nguyên nhân độc lập.
 4. Với dữ liệu khác, chọn **Tải dữ liệu Alibaba mới** trong cùng chế độ. Dùng CSV hoặc Parquet có `service`, `caller`, `callee`, `window_start_ms`, `latency_median`. Mỗi tệp chỉ chứa một ứng dụng đã học, các mốc là bội số của 60000 từ 967680000 ms trở đi, theo cùng trục thời gian và đơn vị độ trễ gốc. Cạnh chưa có mô hình sẽ để trống điểm và bị loại khỏi xếp hạng.
 
 | Mã ứng dụng | Số mô hình theo cạnh |
@@ -37,15 +46,15 @@ git fetch origin feature/anomaly-detection
 git restore --source=9730bcc3342704a553a3d0d1c9dcfd0c7819991f --worktree -- results/full_dataset_detection/graph_latency.parquet results/full_dataset_detection/call_graph.parquet results/full_dataset_detection/experiment_config.json results/full_dataset_detection/tv3_if_test.parquet results/full_dataset_detection/tv3_if_validation.parquet
 ```
 
-Mở **Huấn luyện và lưu mô hình** → **Huấn luyện và lưu trên máy**. Quy trình dùng 721.009 dòng train, 100 cây mỗi cạnh, seed 42 và phân vị 95% trên 254.213 dòng validation. Phiên bản mới nằm trong `streamlit_demo/.local_models/` và được ưu tiên khi nạp. Muốn quay về bản đi kèm, đổi tên thư mục này rồi tải lại trang. Thư mục `models/` giữ nguyên.
+Mở **Cấu hình nâng cao · mô hình Alibaba** → **Huấn luyện và lưu trên máy**. Quy trình dùng 721.009 dòng train, 100 cây mỗi cạnh, seed 42 và phân vị 95% trên 254.213 dòng validation. Phiên bản mới nằm trong `streamlit_demo/.local_models/` và được ưu tiên khi nạp. Muốn quay về bản đi kèm, đổi tên thư mục này rồi tải lại trang. Thư mục `models/` giữ nguyên.
 
 ## RCAEval và chế độ tải tệp để chạy cả hai detector
 
-1. Mở Dữ liệu mẫu, chọn RCA_0006. Ứng dụng tự chạy từ độ trễ, không lấy điểm từ CSV đã tính. Nhấn Chạy cả 2 detector nếu muốn chạy lại.
+1. Mở **Dữ liệu mẫu RCAEval**, chọn RCA_0006. Ứng dụng tự chạy từ độ trễ, không lấy điểm từ CSV đã tính. Nhấn **Chạy phân tích** nếu muốn chạy lại.
 2. Xem 294 cửa sổ theo cạnh, 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest. Chọn Isolation Forest và **Toàn bộ test · đối chiếu cũ** để xem Top-3 Graph V1 cũ gồm checkoutservice, productcatalogservice và frontendservice. Chế độ mặc định tách incident nên Top-3 có thể khác. Mở Explainable RCA để xem các thành phần và bằng chứng cạnh.
 3. Mở biểu đồ recommendationservice → productcatalogservice, xem giây 18. Một detector vượt ngưỡng và một detector không vượt ngưỡng. Bật đối chiếu nhãn sau khi đã xếp hạng.
-4. Chọn Tải tệp mới. Riêng trên Minato, thử F:\NT120-demo-env\examples\fresh.csv (lời gọi mô phỏng, 5 giây) hoặc RCA_0006.csv (đã chia theo phase). Nhấn Chạy cả 2 detector. Đổi detector để so sánh Top 3. Tải điểm và bảng xếp hạng CSV.
-5. Trên Minato, thử Dùng tệp lịch sử riêng. Chọn new.parquet cho Dữ liệu mới và history.csv cho Lịch sử bình thường trong cùng thư mục examples. Đây là hai phần của RCA_0006.
+4. Chọn **Tải tệp CSV hoặc Parquet**. Riêng trên Minato, thử F:\NT120-demo-env\examples\fresh.csv (lời gọi mô phỏng, 5 giây) hoặc RCA_0006.csv (đã chia theo phase). Nhấn **Chạy phân tích**. Đổi detector để so sánh Top 3. Tải điểm và bảng xếp hạng CSV.
+5. Trên Minato, thử Dùng tệp lịch sử riêng. Chọn new.parquet cho **Dữ liệu phân tích** và history.csv cho **Lịch sử bình thường** trong cùng thư mục examples. Đây là hai phần của RCA_0006.
 
 ## Dữ liệu bên ngoài
 
@@ -68,6 +77,8 @@ Mở PowerShell tại thư mục gốc và chạy bằng môi trường vừa c�
 ```powershell
 .\streamlit_demo\.venv\Scripts\python.exe streamlit_demo\check_alibaba.py
 .\streamlit_demo\.venv\Scripts\python.exe streamlit_demo\check_demo.py
+.\streamlit_demo\.venv\Scripts\python.exe streamlit_demo\check_ui.py
+.\streamlit_demo\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 Trên Minato có thể thay đường dẫn Python bằng `F:\NT120-demo-env\Scripts\python.exe`. Trên Linux hoặc macOS đã kích hoạt môi trường, dùng `python`.
@@ -76,7 +87,7 @@ Trên Minato có thể thay đường dẫn Python bằng `F:\NT120-demo-env\Scr
 
 ## Bổ sung demo RCA V2
 
-Demo so sánh V1 với V2a (temporal), V2b (graph coverage), V2c (kết hợp), giữ nguyên detector và checkpoint. Sau khi chạy hai detector ở Dữ liệu mẫu/Tải tệp mới hoặc nạp model Alibaba, xem **So sánh khoanh vùng V1 và V2**: Top 3 V1/V2c, bảng hạng các phương pháp, thành phần A/P, cạnh đi vào/ra dự kiến và quan sát được. Với file đã chia cửa sổ, chọn đúng độ dài cửa sổ đầu vào (ví dụ RCAEval 5 giây, Alibaba 60 giây) và mốc căn theo lưới. Chưa có nhãn thật trên Alibaba nên thay đổi hạng không được diễn giải là tăng accuracy. Nhãn ca RCAEval chỉ đưa vào UI đối chiếu khi người dùng bật tùy chọn; ranking không dùng nhãn.
+Demo so sánh V1 với V2a (temporal), V2b (graph coverage), V2c (kết hợp), giữ nguyên detector và checkpoint. Sau khi chạy hai detector ở Dữ liệu mẫu/Tải tệp mới hoặc nạp model Alibaba, mở **Root Cause Analysis** để xem Top-3 theo phương pháp, bảng so sánh, thành phần A/P và bằng chứng cạnh. Với file đã chia cửa sổ, chọn đúng độ dài cửa sổ đầu vào (ví dụ RCAEval 5 giây, Alibaba 60 giây) và mốc căn theo lưới. Chưa có nhãn thật trên Alibaba nên thay đổi hạng không được diễn giải là tăng accuracy. Nhãn ca RCAEval chỉ đưa vào UI đối chiếu khi người dùng bật tùy chọn; ranking không dùng nhãn.
 
 Kiểm thử giữ nguyên `check_demo.py` và `check_alibaba.py`, bổ sung kiểm tra tập ứng viên V2 và điểm nằm trong [0,1]. Xem thêm [thiết kế](../docs/TV3_DEVELOPMENT_PLAN.md) và [kết quả](../docs/TV3_V2_RESULTS.md).
 
@@ -84,9 +95,9 @@ Kiểm thử giữ nguyên `check_demo.py` và `check_alibaba.py`, bổ sung ki�
 
 1. Chọn detector; bảng incident và timeline được xây dựng riêng cho detector đó. Mốc nối tiếp có cảnh báo mới thuộc cùng incident; mốc thiếu hoặc không cảnh báo ngắt episode.
 2. Chọn **Theo incident · hồi cứu**, **Tại cảnh báo đầu tiên**, hoặc **Toàn bộ test · đối chiếu cũ**. First-alert chỉ dùng cửa sổ đầu tiên, mặc dù timeline mang tính điều hướng hồi cứu.
-3. Chọn Graph V1 (mặc định), V2 hoặc Multi-hop. Top-3 cùng graph, bảng bằng chứng và explanation được tính cho cùng một khoảng. Không tô cạnh thiếu điểm thành bình thường; graph giới hạn hiển thị 30 cạnh, không giới hạn ranking.
+3. Chọn Graph V1 (mặc định), V2 hoặc Multi-hop. Top-3 cùng graph, bảng bằng chứng và explanation được tính cho cùng một khoảng. Không tô cạnh thiếu điểm thành bình thường; bộ lọc giới hạn số cạnh hiển thị và có tùy chọn xem toàn bộ. Ranking dùng đầy đủ dữ liệu của khoảng đã chọn.
 4. Tải CSV ranking (kèm detector, ngưỡng, incident, chế độ, cận thời gian) và bằng chứng cạnh. Nhãn mẫu chỉ đối chiếu, không phải nhãn của từng episode.
-5. Mở phần đánh giá RCAEval từ notebook 09 để so sánh theo detector, split, protocol. Không xem đây là accuracy của file upload.
+5. Mở **Evaluation** để đối chiếu số liệu RCAEval đã lưu từ notebook 09 theo detector, split và giao thức. Không xem đây là accuracy của file upload.
 
 ```bash
 python -m unittest discover -s tests

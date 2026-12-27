@@ -19,21 +19,15 @@ Giữ nguyên RCA V1 và mô hình detector TV2. Bổ sung phân tích lỗi, ab
 
 ## Chạy demo Streamlit
 
-Nhánh `feature/root-cause-localization` đã có mô hình Isolation Forest cho 165 cạnh của ba ứng dụng Alibaba, mẫu test 180 giây và ba ca RCAEval. Demo chạy trên CPU. Lần đầu, mở PowerShell tại thư mục gốc repo trên Windows với Python 3.10.
+Dashboard có bốn trang **Overview**, **Anomaly Detection**, **Root Cause Analysis** và **Evaluation**. Hỗ trợ ca mẫu RCAEval, CSV/Parquet và checkpoint Isolation Forest cho Alibaba. Chạy trên CPU.
 
 ```powershell
 py -3.10 -m venv streamlit_demo\.venv
 .\streamlit_demo\.venv\Scripts\python.exe -m pip install -r streamlit_demo\requirements.txt
-.\streamlit_demo\RUN.cmd
+.\streamlit_demo\.venv\Scripts\python.exe -m streamlit run streamlit_demo/app.py --server.address 127.0.0.1 --server.port 8512
 ```
 
-Những lần sau chỉ cần mở `streamlit_demo\RUN.cmd`. Trên Minato có thể dùng ngay môi trường đã cài sẵn. Nếu trình duyệt chưa tự mở, truy cập [Streamlit trên máy đang chạy](http://127.0.0.1:8512/).
-
-1. **Alibaba** — Chọn **Alibaba · Mô hình đã lưu** → **Mẫu test 180 giây** → **Nạp mô hình và chấm điểm** — Với `S_119467097`, kiểm tra 67 dòng, 9 cảnh báo; chọn **Toàn bộ test · đối chiếu cũ** để tái lập Top-1 chuyển từ `MS_72770` sang `MS_37691` khi dùng đồ thị. Mẫu này chưa có nhãn nguyên nhân độc lập.
-2. **Thử tải tệp** — Trong cùng chế độ, chọn **Tải dữ liệu Alibaba mới** và đưa [Alibaba_IF_180s.csv](streamlit_demo/examples/Alibaba_IF_180s.csv) vào. Tệp chỉ chứa dữ liệu đầu vào của cùng khoảng test. Kết quả phải trùng bước 1.
-3. **RCAEval** — Chọn **Dữ liệu mẫu** → `RCA_0006`. Xem 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest, rồi bật đối chiếu nhãn thật. Ứng dụng huấn luyện riêng theo dữ liệu trước sự cố của ca này.
-
-Xem [hướng dẫn đầy đủ](streamlit_demo/README.md) để chạy trên macOS/Linux, kiểm thử hoặc huấn luyện lại. Chỉ dùng tệp `.joblib` từ nguồn tin cậy.
+Mở [http://127.0.0.1:8512](http://127.0.0.1:8512). Chọn **Dữ liệu mẫu RCAEval** hoặc **Alibaba · Mô hình đã lưu** trong sidebar. Xem [hướng dẫn nhập dữ liệu và kiểm thử](streamlit_demo/README.md) và [kịch bản trình bày dashboard](docs/STREAMLIT_UI_REDESIGN.md).
 
 ## Đánh giá RCAEval có nhãn
 - [Notebook RCAEval batch](notebooks/04_rcaeval_localization_evaluation.ipynb)

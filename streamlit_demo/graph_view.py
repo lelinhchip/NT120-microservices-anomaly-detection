@@ -1,183 +1,239 @@
-"""Shared RCA graph and evidence dashboard for both input pipelines."""
-import streamlit as st
+"""Incident navigation, call graph and evidence for every input source."""
+import pandas as pd
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
+import streamlit as st
 
-from src.localization.incidents import (
-    discover, analyze_interval, explanation, method_edges, scored_rows, FULL, FIRST, RETRO,
-)
-from src.localization.multihop import ALL_METHODS, MAX_HOPS, DECAY, BETA
+from call_graph import plot_call_graph
+from components import decimal, download, edge_table, number, rank_cards
+from detection_view import edge_plot
+from engine import T
 from rca_compare import METHOD_LABELS, show_comparison
+from src.localization.graph_display import select_graph_edges
+from src.localization.incidents import (
+    FIRST, FULL, RETRO, explanation, export_edges, export_ranks, method_edges, scored_rows,
+)
+from src.localization.multihop import BETA, DECAY, MAX_HOPS
 
-from src.localization.graph_display import STATUS_LABELS, select_graph_edges, graph_dot
+MODES = {
+    RETRO: "Theo incident · hồi cứu",
+    FIRST: "Tại cảnh báo đầu tiên",
+    FULL: "Toàn bộ test · đối chiếu cũ",
+}
 
-def select_incident(scores, observed, topology, window_ms, *, key, origin, threshold, detector):
-    episodes = discover(scores,window_ms)
-    if observed.empty:
-        st.info("Không có dữ liệu kiểm tra.")
-        return None,episodes
-    timecol = "window_start_ms"
-    start,end = int(observed[timecol].min()),int(observed[timecol].max())+window_ms
-    st.subheader("Sự cố được detector phát hiện")
-    st.caption("Một incident là chuỗi cửa sổ liền kề có ít nhất một cạnh cảnh báo. Cửa sổ thiếu/không cảnh báo ngắt chuỗi; đây không phải nhãn sự cố thật.")
-    st.metric("Số incident",len(episodes))
-    if episodes.empty:
-        st.info("Không có incident vượt ngưỡng. Có thể kiểm tra graph độ phủ của toàn bộ dữ liệu, nhưng không có xếp hạng RCA.")
-        mode = FULL
-        iid = "FULL_TEST"
-    else:
-        mode = st.radio("Chế độ RCA",[RETRO,FIRST,FULL],format_func={
-            RETRO:"Theo incident · hồi cứu", FIRST:"Tại cảnh báo đầu tiên", FULL:"Toàn bộ test · đối chiếu cũ"
-        }.get,horizontal=True,key=key+"_mode")
+
+def choice(label, options, *, saved, key, formatter=str, default=None):
+    value = saved.get(key, default)
+    picked = st.selectbox(
+        label, options, index=options.index(value) if value in options else 0,
+        format_func=formatter, key=key,
+    )
+    saved[key] = picked
+    return picked
+
+
+def show_rca(analysis, detector):
+    episodes = analysis.episodes[detector]
+    output = analysis.outputs[detector]
+    threshold = output["threshold"]
+    controls = analysis.controls
+    start, end = analysis.bounds
+
+    with st.container(border=True):
+        mode_col, incident_col, method_col = st.columns([1.0, 1.1, 1.0])
+        with mode_col:
+            mode = choice("Chế độ RCA", list(MODES), saved=controls, key="rca_mode", formatter=MODES.get) if len(episodes) else FULL
+            if episodes.empty:
+                st.caption(MODES[FULL])
+        incident = "FULL_TEST"
         if mode != FULL:
-            labels = {r.incident_id:f"{r.incident_id} · {(r.start_time-origin)/1000:g}–{(r.end_time-origin)/1000:g} s · {r.alert_rows} cảnh báo" for r in episodes.itertuples(index=False)}
-            iid = st.selectbox("Incident",list(labels),format_func=labels.get,key=key+"_incident")
-            e = episodes.loc[episodes.incident_id.eq(iid)].iloc[0]
-            start,end = int(e.start_time),int(e.end_time)
+            labels = {
+                r.incident_id: f"{r.incident_id} · {(r.start_time - analysis.origin) / 1000:g}–"
+                f"{(r.end_time - analysis.origin) / 1000:g} s · {r.alert_rows} cảnh báo"
+                for r in episodes.itertuples(index=False)
+            }
+            with incident_col:
+                incident = choice(
+                    "Incident", list(labels), saved=controls,
+                    key=f"incident_{detector}", formatter=labels.get,
+                )
+            row = episodes.loc[episodes.incident_id.eq(incident)].iloc[0]
+            start, end = int(row.start_time), int(row.end_time)
         else:
-            iid = "FULL_TEST"
-            st.warning("Toàn bộ test có thể chứa nhiều sự cố; chỉ dùng để đối chiếu cách xếp hạng trước đây.")
-    result = analyze_interval(scores,observed,topology,window_ms,iid,start,end,mode)
-    st.caption(f"{detector} · {iid} · [{result.start}, {result.end}) ms · ngưỡng {threshold:.6g} · {len(result.scores)} dòng chấm điểm / {len(result.observed)} dòng quan sát · {int(result.scores.is_anomaly.sum())} cảnh báo")
-    if mode==FIRST:
-        st.info("Chỉ dùng dữ liệu có trong cửa sổ cảnh báo đầu tiên, tại lúc cửa sổ đóng. Không dùng các cửa sổ tương lai.")
-    elif mode==RETRO:
-        st.caption("Hồi cứu: dùng mọi cửa sổ của incident đã chọn; không phải dự đoán tại thời điểm cảnh báo đầu tiên.")
-    # Timeline is a retrospective navigator, not input to first-alert rank.
-    valid = scored_rows(scores,window_ms)
-    if len(valid):
-        trend = valid.groupby("window_start").is_anomaly.sum()
-        fig = go.Figure(go.Bar(x=(trend.index-origin)/1000,y=trend.values,marker_color="#427a97",
-                               hovertemplate="%{x:g} s · %{y} cảnh báo<extra></extra>"))
-        fig.add_vrect(x0=(result.start-origin)/1000,x1=(result.end-origin)/1000,
-                      fillcolor="#db8747",opacity=.19,line_width=1,line_color="#c56827")
-        fig.update_layout(height=230,margin=dict(l=8,r=8,t=12,b=8),xaxis_title="Giây từ đầu test",
-                          yaxis_title="Cảnh báo",showlegend=False)
-        st.plotly_chart(fig,width="stretch",key=key+"_timeline")
-    with st.expander("Danh sách incident · thời gian tuyệt đối (ms)"):
-        st.dataframe(episodes,hide_index=True,width="stretch")
-    return result,episodes
+            incident_col.caption("Khoảng phân tích · Toàn bộ test")
 
+        methods = list(METHOD_LABELS)
+        with method_col:
+            method = choice(
+                "Phương pháp RCA", methods, saved=controls, key="rca_method",
+                formatter=METHOD_LABELS.get, default="graph",
+            )
+        result = analysis.interval(detector, incident, start, end, mode)
+        st.caption(
+            f"{detector} · [{number(result.start)}, {number(result.end)}) ms · "
+            f"{number(len(result.scores))}/{number(len(result.observed))} đã chấm · "
+            f"{number(int(result.scores.is_anomaly.sum()))} cảnh báo"
+        )
 
-def show_dashboard(result, draw_rank, *, key, true_service=None, threshold=None):
-    st.subheader("RCA Graph Dashboard")
-    active = [m for m in ALL_METHODS if not result.ranks[m].empty]
-    method = st.selectbox("Phương pháp RCA", active or ["graph"],
-                          format_func=METHOD_LABELS.get,index=active.index("graph") if "graph" in active else 0,
-                          key=key+"_rank_method")
+    if episodes.empty:
+        st.info("Không phát hiện incident vượt ngưỡng. Đồ thị hiển thị trạng thái dữ liệu của toàn bộ test.")
+    elif mode == FIRST:
+        st.caption("First-alert chỉ dùng cửa sổ cảnh báo đầu tiên. Không dùng các cửa sổ tương lai.")
+    elif mode == FULL:
+        st.warning("Toàn bộ test có thể chứa nhiều sự cố. Chế độ này dùng để đối chiếu cách xếp hạng cũ.")
+
     ranks = result.ranks[method]
-    focus = None
-    path = []
-    exp = None
-    if not ranks.empty:
-        c1,c2 = st.columns([1,1])
-        with c1:
-            st.markdown("**Baseline · Top 3**")
-            draw_rank(result.ranks["baseline"])
-        with c2:
-            st.markdown("**"+METHOD_LABELS[method]+" · Top 3**")
-            draw_rank(ranks)
-        if ranks.score.duplicated().any():
-            st.caption("Điểm bằng nhau được xếp theo tên dịch vụ; đồng hạng điểm không thể hiện độ chắc chắn.")
-        focus = st.selectbox("Dịch vụ cần giải thích",ranks.service_id.tolist(),key=key+"_focus_"+method)
-        exp = explanation(result,method,focus)
-        path = exp["support_path"]
-    else:
-        st.info("Không có ứng viên RCA. Graph chỉ thể hiện tình trạng dữ liệu.")
-    edges = method_edges(result,method)
-    hops = st.slider("Phạm vi láng giềng quanh Top-3 và dịch vụ đang chọn",1,3,2,key=key+"_hops")
-    subset,total = select_graph_edges(edges,ranks.service_id.head(3).tolist(),focus,hops,support_path=path)
-    st.graphviz_chart(graph_dot(subset,ranks,focus=focus,support_path=path),width="stretch")
-    st.caption(f"Caller → callee · đỏ/cam/xanh dương: Top 1/2/3; cạnh đỏ: có cảnh báo; xám: có điểm không cảnh báo; đứt: chưa chấm/không quan sát; chấm: cạnh mới ngoài train nếu có điểm; nét đậm kèm 'path': đường hỗ trợ Multi-hop. Hiển thị {len(subset)}/{total} cạnh trong phạm vi đã lọc (tổng {len(edges)} cạnh); ranking không bị cắt theo graph.")
-    edge_display = edges.assign(status=edges.status.map(STATUS_LABELS))
-    with st.expander("Bằng chứng cạnh · toàn bộ graph tham chiếu và cạnh quan sát"):
-        st.dataframe(edge_display,hide_index=True,width="stretch")
-        st.caption("alert_windows / scored_windows là tỷ lệ cảnh báo quan sát được; không dùng cạnh thiếu dữ liệu làm cạnh bình thường. expected_windows tính theo train topology.")
-    # Show raw latency and detector scores from the exact selected horizon,
-    # including raw-only edges. This is separate from the full-test navigator.
-    observed_edges = edges.loc[edges.observed_windows.gt(0)].sort_values(
-        ["alert_windows","scored_windows","caller","callee"],ascending=[False,False,True,True])
-    options = list(observed_edges[["caller","callee"]].itertuples(index=False,name=None))
-    if options and "latency_median" in result.observed:
-        with st.expander("Diễn biến latency và anomaly score trong khoảng đang chọn"):
-            pair = st.selectbox("Cạnh trong khoảng đã chọn",options,format_func=lambda p:p[0]+" → "+p[1],key=key+"_edge_trend")
-            raw = result.observed.loc[result.observed.caller.eq(pair[0])&result.observed.callee.eq(pair[1])].sort_values("window_start")
-            scored = result.scores.loc[result.scores.caller.eq(pair[0])&result.scores.callee.eq(pair[1])].sort_values("window_start")
-            x = (raw.window_start-result.start)/1000
-            fig = make_subplots(rows=2,cols=1,shared_xaxes=True,vertical_spacing=.12,subplot_titles=["Median latency","Anomaly score"])
-            fig.add_trace(go.Scatter(x=x,y=raw.latency_median,mode="lines+markers",name="Latency",line_color="#407792"),row=1,col=1)
-            if not scored.empty:
-                t=(scored.window_start-result.start)/1000
-                fig.add_trace(go.Scatter(x=t,y=scored.anomaly_score,mode="lines+markers",name="Score",line_color="#15796d"),row=2,col=1)
-                a=scored.is_anomaly.eq(1)
-                fig.add_trace(go.Scatter(x=t[a],y=scored.loc[a,"anomaly_score"],mode="markers",name="Cảnh báo",marker=dict(color="#d14936",size=9)),row=2,col=1)
-                if threshold is not None:
-                    fig.add_hline(y=threshold,line_dash="dash",line_color="#b86815",row=2,col=1)
-            else:
-                st.info("Cạnh có latency quan sát nhưng không được chấm điểm.")
-            fig.update_layout(height=390,margin=dict(t=36,b=10,l=5,r=5),showlegend=False)
-            fig.update_xaxes(title_text="Giây từ đầu khoảng đã chọn",row=2,col=1)
-            st.plotly_chart(fig,width="stretch",key=key+"_edge_plot")
-    if exp:
-        st.subheader("Explainable RCA")
-        r,cov = exp["ranking"],exp["coverage"]
-        c1,c2,c3 = st.columns(3)
-        c1.metric("Hạng",int(r["rank"]))
-        c2.metric("Điểm cục bộ đóng góp",f"{exp['local_contribution']:.4f}")
-        c3.metric("Điểm graph đóng góp",f"{exp['graph_contribution']:.4f}")
-        st.write(f"**{focus}** · {METHOD_LABELS[method]} · R = {r['score']:.4f}. Cảnh báo trên cạnh vào: {exp['incoming_alerts']}; cạnh ra: {exp['outgoing_alerts']}.")
-        st.caption("A lấy bằng chứng cạnh vào mạnh nhất (nếu không có cạnh vào mới dùng cạnh ra). "
-                   "Baseline/V1/V2b dùng peak min–max; V2a/V2c/Multi-hop dùng peak, mean và tỷ lệ cảnh báo. "
-                   "I, O, U chỉ dùng cạnh tham chiếu train có điểm; U loại self-loop.")
-        if method != "baseline":
-            st.write(f"A={r['A']:.4f}; P={r['P']:.4f}; I={r['incoming']:.4f}; O={r['outgoing']:.4f}; U={r['support']:.4f}. R = 0,6A + 0,4P.")
-            difference=max(r['incoming']-r['outgoing'],0)
-            st.write(f"D = max(I−O,0) = {difference:.4f}. P₀ = 0,5D + 0,5U = {.5*(difference+r['support']):.4f}.")
-            if method in ("v2_coverage","v2_combined","multihop"):
-                st.caption("Điều chỉnh độ phủ: P_V2 = 0,5D × C_in × C_out + 0,5U × C_in.")
-            if method=="multihop":
-                st.write(f"P_V2c={r['P_v2']:.4f}; M={r['multi_support']:.4f}; bonus P={r['path_gain']:.4f}. Dùng tối đa {MAX_HOPS} bước, decay={DECAY}, beta={BETA}.")
-                st.write("Đường hỗ trợ mạnh nhất: "+" → ".join(path) if path else "Không có đường nhiều bước đủ bằng chứng.")
-                st.caption("Nếu M không vượt P_V2c thì bonus bằng 0. Đường cấu trúc không khẳng định cùng trace hay quan hệ nhân quả.")
-        if cov:
-            c1,c2=st.columns(2)
-            c1.metric("Độ phủ slot cạnh vào",f"{cov['incoming_coverage']:.1%}",
-                      help=f"{cov['observed_in_edges']}/{cov['expected_in_edges']} cạnh train có điểm")
-            c2.metric("Độ phủ slot cạnh ra",f"{cov['outgoing_coverage']:.1%}",
-                      help=f"{cov['observed_out_edges']}/{cov['expected_out_edges']} cạnh train có điểm")
-            if not cov["reference_node"]:
-                st.warning("Dịch vụ không có trong graph train. Không suy luận topology đầy đủ.")
-            elif cov["structural_leaf"]:
-                st.caption("Nút lá cấu trúc: graph train không có cạnh ra; độ phủ 100% là quy ước.")
-            elif cov["outgoing_coverage"]<1 or cov["incoming_coverage"]<1:
-                st.warning("Thiếu cạnh/cửa sổ dự kiến; không coi độ phủ thấp là bằng chứng dịch vụ tốt/xấu.")
-        related = exp["related"].assign(status=exp["related"].status.map(STATUS_LABELS))
-        st.dataframe(related,hide_index=True,width="stretch")
-        st.caption("Các đóng góp này giải thích điểm xếp hạng, không xác nhận nguyên nhân thực tế. Nhãn RCAEval (nếu bật) chỉ dùng đối chiếu sau khi xếp hạng.")
-        show_comparison(result.ranks,draw_rank,key=key+"_compare",true_service=true_service)
-
-
-def show_benchmark(*, key):
-    """Display reproducible archived benchmark, not metrics on current upload."""
-    from pathlib import Path
-    import pandas as pd
-    root=Path(__file__).resolve().parents[1]/"results"/"multihop"/"rcaeval"
-    if not (root/"known_summary.csv").is_file() or not (root/"first_alert_summary.csv").is_file():
-        return
-    with st.expander("Đánh giá RCAEval · so sánh phương pháp"):
-        st.caption("Kết quả từ notebook 09, trên các ca RCAEval đã được xem trước đây; không phải chất lượng dự đoán của file hiện tại. Không chọn mô hình theo test; Alibaba không có nhãn để tính accuracy.")
-        protocol=st.radio("Giao thức",["known","first"],format_func={"known":"Biết khoảng sự cố","first":"First-alert replay"}.get,horizontal=True,key=key+"_bench_protocol")
-        if protocol=="known":
-            df=pd.read_csv(root/"known_summary.csv")
-            cols=["Top1","Top3","MRR"]
+    edges = method_edges(result, method)
+    graph_col, top_col = st.columns([.65, .35], gap="medium")
+    with top_col:
+        st.subheader("Top-3 ứng viên")
+        rank_cards(ranks, result=result, method=method)
+        if not ranks.empty:
+            st.caption("Điểm RCA dùng để ưu tiên điều tra, không phải xác suất nguyên nhân.")
+            if ranks.score.duplicated().any():
+                st.caption("Dịch vụ bằng điểm được sắp xếp theo tên.")
+            focus = choice(
+                "Dịch vụ cần giải thích", ranks.service_id.tolist(), saved=controls, key="rca_focus",
+            )
+            evidence = explanation(result, method, focus)
         else:
-            df=pd.read_csv(root/"first_alert_summary.csv")
-            df=df.rename(columns={"end_to_end_top1":"Top1","end_to_end_top3":"Top3","end_to_end_mrr":"MRR","n_truth_incidents":"n_cases"})
-            cols=["Top1","Top3","MRR"]
-            st.caption("Tính cả các sự cố không phát hiện vào mẫu số. Không có giai đoạn bình thường độc lập để tính precision của detector.")
-        split=st.radio("Tập đánh giá",["validation","test"],index=1,horizontal=True,key=key+"_bench_split")
-        detector=st.radio("Detector benchmark",["median_mad","isolation_forest"],format_func={"median_mad":"Median/MAD","isolation_forest":"Isolation Forest"}.get,horizontal=True,key=key+"_bench_det")
-        d=df.loc[df.split.eq(split)&df.detector.eq(detector),["method","n_cases",*cols]].copy()
-        d["method"]=d.method.map(METHOD_LABELS)
-        st.dataframe(d,hide_index=True,width="stretch",column_config={c:st.column_config.NumberColumn(format="%.3f") for c in cols})
-        st.bar_chart(d.set_index("method")[cols],horizontal=True,x_label="Phương pháp",y_label="Điểm [0,1]")
+            focus, evidence = None, None
+
+    with graph_col:
+        st.subheader("Call Graph Dashboard")
+        support_path = evidence["support_path"] if evidence else []
+        graph_slot = st.empty()
+        with st.expander("Phạm vi hiển thị đồ thị"):
+            full_graph = st.checkbox("Hiển thị toàn bộ graph", key="full_graph")
+            if not full_graph:
+                hops = st.slider("Số bước quanh ứng viên", 1, 3, 2)
+                if len(edges) > 4:
+                    limit = min(len(edges), 100)
+                    edge_limit = st.slider("Số cạnh tối đa", 4, limit, min(limit, 24))
+                else:
+                    edge_limit = len(edges)
+
+        subset = edges if full_graph else select_graph_edges(
+            edges, ranks.service_id.head(3).tolist(), focus, hops,
+            max_edges=edge_limit, support_path=support_path,
+        )[0]
+        if subset.empty and ranks.empty:
+            graph_slot.info("Không có cạnh hoặc dịch vụ để hiển thị.")
+        else:
+            graph_slot.plotly_chart(
+                plot_call_graph(subset, ranks, focus=focus, support_path=support_path),
+                config={"displaylogo": False, "scrollZoom": True,
+                        "modeBarButtonsToRemove": ["select2d", "lasso2d"]},
+                key="call_graph",
+            )
+            st.caption(
+                f"{number(len(subset))}/{number(len(edges))} cạnh · Caller → callee · "
+                "Nút đỏ / cam / vàng: Top-1 / 2 / 3 · Xanh: dịch vụ còn lại"
+            )
+            st.caption(
+                "Cạnh đỏ: có cảnh báo · Xám liền: đã chấm, không cảnh báo · Đứt: chưa chấm hoặc thiếu quan sát · "
+                "Chấm: cạnh mới · Đậm: đường hỗ trợ Multi-hop"
+            )
+
+    show_timeline(analysis, detector, result)
+    show_evidence(analysis, detector, result, method, focus, evidence, threshold)
+    show_exports(analysis, detector, result, episodes, threshold)
+
+
+def show_timeline(analysis, detector, result):
+    st.subheader("Timeline sự cố")
+    valid = scored_rows(analysis.outputs[detector]["score"], analysis.window_ms)
+    if valid.empty:
+        st.info("Không có cửa sổ được chấm điểm để hiển thị timeline.")
+        return
+    trend = valid.groupby("window_start").is_anomaly.sum()
+    origin = analysis.origin
+    fig = go.Figure(go.Bar(
+        x=(trend.index - origin) / 1000, y=trend.values, marker_color="#3e6daa",
+        hovertemplate="%{x:g} s · %{y} cảnh báo<extra></extra>",
+    ))
+    fig.add_vrect(
+        x0=(result.start - origin) / 1000, x1=(result.end - origin) / 1000,
+        fillcolor="#c76b19", opacity=.2, line_width=1, line_color="#c76b19",
+    )
+    fig.update_layout(
+        height=200, xaxis_title="Giây từ đầu khoảng kiểm tra", yaxis_title="Cảnh báo",
+        margin=dict(t=12, b=8, l=8, r=8),
+    )
+    st.plotly_chart(fig, config={"displaylogo": False}, key="incident_timeline")
+    with st.expander("Danh sách incident"):
+        st.dataframe(analysis.episodes[detector], hide_index=True, width="stretch", height=220)
+
+
+def show_evidence(analysis, detector, result, method, focus, evidence, threshold):
+    st.subheader("Explainable RCA")
+    if evidence is None:
+        st.caption("Khoảng đã chọn không có điểm xếp hạng để giải thích.")
+    else:
+        incoming = evidence["incoming_alerts"]
+        outgoing = evidence["outgoing_alerts"]
+        local = decimal(evidence["local_contribution"])
+        structural = decimal(evidence["graph_contribution"])
+        st.write(f"**{focus}** · {incoming} cảnh báo vào, {outgoing} cảnh báo ra.")
+        st.caption(f"Đóng góp vào điểm RCA · Cục bộ {local} · Graph {structural}")
+        if method == "multihop":
+            path = evidence["support_path"]
+            st.caption("Đường hỗ trợ: " + " → ".join(path) if path else "Không có đường nhiều bước đủ bằng chứng.")
+        with st.expander("Công thức, thành phần và độ phủ"):
+            r = evidence["ranking"]
+            data = {"A": r["A"], "P": r["P"], "R": r["score"]}
+            if method != "baseline":
+                data.update(I=r["incoming"], O=r["outgoing"], U=r["support"], D=max(r["incoming"] - r["outgoing"], 0))
+            if method == "multihop":
+                data.update(M=r["multi_support"], P_V2c=r["P_v2"], bonus_P=r["path_gain"])
+                st.caption(f"Multi-hop dùng tối đa {MAX_HOPS} bước, decay {DECAY}, beta {BETA}.")
+            st.dataframe(pd.DataFrame([data]), hide_index=True, width="stretch")
+            st.caption("Baseline dùng R = A. Các phương pháp graph dùng R = 0,6A + 0,4P.")
+            if method in ("v2_coverage", "v2_combined", "multihop"):
+                st.caption("Độ phủ điều chỉnh P_V2 = 0,5D × C_in × C_out + 0,5U × C_in.")
+            coverage = evidence["coverage"]
+            if coverage:
+                st.dataframe(pd.DataFrame([coverage]), hide_index=True, width="stretch", height=110)
+                if not coverage["reference_node"]:
+                    st.caption("Dịch vụ nằm ngoài graph train.")
+                elif coverage["structural_leaf"]:
+                    st.caption("Dịch vụ là nút lá trong graph train.")
+        with st.expander("Bằng chứng từ các cạnh liên quan"):
+            st.dataframe(edge_table(evidence["related"]), hide_index=True, width="stretch", height=260)
+
+    with st.expander("Toàn bộ bằng chứng cạnh và diễn biến trong khoảng đã chọn"):
+        st.dataframe(edge_table(result.edges), hide_index=True, width="stretch", height=260)
+        options = result.observed[["caller", "callee"]].drop_duplicates()
+        if not options.empty:
+            pair = st.selectbox(
+                "Cạnh trong khoảng đã chọn", list(options.itertuples(index=False, name=None)),
+                format_func=lambda item: " → ".join(item),
+            )
+            fig, _ = edge_plot(
+                result.observed, {detector: {"score": result.scores.assign(**{T: result.scores.window_start}), "threshold": threshold}},
+                pair, result.start, title="Giây từ đầu khoảng đã chọn",
+            )
+            st.plotly_chart(fig, config={"displaylogo": False}, key="incident_edge_plot")
+
+    if not result.ranks[method].empty or analysis.case:
+        with st.expander("So sánh phương pháp và đối chiếu nhãn"):
+            show_comparison(result.ranks, case=analysis.case, method=method)
+    if analysis.dataset.startswith("Alibaba"):
+        st.caption("Alibaba chưa có nhãn nguyên nhân độc lập.")
+
+
+def show_exports(analysis, detector, result, episodes, threshold):
+    st.markdown("#### Tải kết quả")
+    prefix = "Alibaba_" if analysis.dataset.startswith("Alibaba") else ""
+    a, b, c = st.columns(3)
+    with a:
+        download("Tải ranking khoảng đang chọn", export_ranks(result, detector, threshold), prefix + "service_ranking.csv")
+    with b:
+        download(
+            "Tải danh sách incident",
+            episodes.assign(detector=detector, threshold=threshold, window_ms=result.window_ms),
+            prefix + "detected_incidents.csv",
+        )
+    with c:
+        download(
+            "Tải bằng chứng cạnh", export_edges(result, detector, threshold), prefix + "incident_edges.csv",
+        )
