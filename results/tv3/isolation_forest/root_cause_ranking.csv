@@ -1,0 +1,25 @@
+incident_id,method,service_id,rank,score,A,P,explanation
+DET_00001,baseline,Payment,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị
+DET_00001,baseline,Database,2,0.736170708793617,0.736170708793617,,Điểm cục bộ A=0.736; không dùng đồ thị
+DET_00001,baseline,Auth,3,0.4654307329532687,0.4654307329532687,,Điểm cục bộ A=0.465; không dùng đồ thị
+DET_00001,baseline,Frontend,4,0.4654307329532687,0.4654307329532687,,Điểm cục bộ A=0.465; không dùng đồ thị
+DET_00001,baseline,Inventory,5,0.3902878838366002,0.3902878838366002,,Điểm cục bộ A=0.390; không dùng đồ thị
+DET_00001,baseline,Order,6,0.0,0.0,,Điểm cục bộ A=0.000; không dùng đồ thị
+DET_00002,baseline,Payment,1,1.0,1.0,,Điểm cục bộ A=1.000; không dùng đồ thị
+DET_00002,baseline,Database,2,0.6214526308760797,0.6214526308760797,,Điểm cục bộ A=0.621; không dùng đồ thị
+DET_00002,baseline,Inventory,3,0.5365514057026971,0.5365514057026971,,Điểm cục bộ A=0.537; không dùng đồ thị
+DET_00002,baseline,Auth,4,0.061276586130118445,0.061276586130118445,,Điểm cục bộ A=0.061; không dùng đồ thị
+DET_00002,baseline,Frontend,5,0.061276586130118445,0.061276586130118445,,Điểm cục bộ A=0.061; không dùng đồ thị
+DET_00002,baseline,Order,6,0.0,0.0,,Điểm cục bộ A=0.000; không dùng đồ thị
+DET_00001,graph,Database,1,0.736170708793617,0.736170708793617,0.736170708793617,A=0.736; P=0.736; cạnh vào=0.736; cạnh ra=0.000; hỗ trợ từ caller=0.736
+DET_00001,graph,Payment,2,0.6527658582412765,1.0,0.1319146456031915,A=1.000; P=0.132; cạnh vào=1.000; cạnh ra=0.736; hỗ trợ từ caller=0.000
+DET_00001,graph,Auth,3,0.46543073295326864,0.4654307329532687,0.4654307329532687,A=0.465; P=0.465; cạnh vào=0.465; cạnh ra=0.000; hỗ trợ từ caller=0.465
+DET_00001,graph,Inventory,4,0.3112901199354548,0.3902878838366002,0.19279347408373676,A=0.390; P=0.193; cạnh vào=0.390; cạnh ra=0.005; hỗ trợ từ caller=0.000
+DET_00001,graph,Frontend,5,0.2792584397719612,0.4654307329532687,0.0,A=0.465; P=0.000; cạnh vào=0.000; cạnh ra=0.465; hỗ trợ từ caller=0.000
+DET_00001,graph,Order,6,0.0,0.0,0.0,A=0.000; P=0.000; cạnh vào=0.000; cạnh ra=1.000; hỗ trợ từ caller=0.000
+DET_00002,graph,Payment,1,0.7913026529641717,1.0,0.4782566324104292,A=1.000; P=0.478; cạnh vào=1.000; cạnh ra=0.043; hỗ trợ từ caller=0.000
+DET_00002,graph,Database,2,0.6044723858414032,0.6214526308760797,0.5790020182893885,A=0.621; P=0.579; cạnh vào=0.621; cạnh ra=0.000; hỗ trợ từ caller=0.537
+DET_00002,graph,Inventory,3,0.32193084342161826,0.5365514057026971,0.0,A=0.537; P=0.000; cạnh vào=0.537; cạnh ra=0.621; hỗ trợ từ caller=0.000
+DET_00002,graph,Auth,4,0.06127658613011844,0.061276586130118445,0.061276586130118445,A=0.061; P=0.061; cạnh vào=0.061; cạnh ra=0.000; hỗ trợ từ caller=0.061
+DET_00002,graph,Frontend,5,0.03676595167807106,0.061276586130118445,0.0,A=0.061; P=0.000; cạnh vào=0.000; cạnh ra=0.061; hỗ trợ từ caller=0.000
+DET_00002,graph,Order,6,0.0,0.0,0.0,A=0.000; P=0.000; cạnh vào=0.000; cạnh ra=1.000; hỗ trợ từ caller=0.000

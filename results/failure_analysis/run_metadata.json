@@ -1,0 +1,25 @@
+{
+  "protocol": "v1-known-interval-posthoc-diagnostics",
+  "scope": "RCAEval RE2-OB subset; existing observed test, not an end-to-end detector evaluation",
+  "v1_reproduction": "Every saved service rank and score checked against replay",
+  "window_ms": 5000,
+  "alpha": 0.6,
+  "source_archives_sha256": {
+    "validation": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+    "test": "e45bd0a5deb206ace6a9a87d003f853d83a3eafce68dc216e568a15736a5c311"
+  },
+  "planned_cases": {
+    "validation": 10,
+    "test": 20
+  },
+  "failure_stage_precedence": [
+    "insufficient_observation",
+    "no_scored_rows",
+    "no_alert",
+    "no_candidates",
+    "root_absent",
+    "top1_hit",
+    "top3_only",
+    "outside_top3"
+  ]
+}

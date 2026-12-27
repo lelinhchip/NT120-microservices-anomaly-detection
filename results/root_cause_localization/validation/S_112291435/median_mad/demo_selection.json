@@ -1,0 +1,14 @@
+{
+  "app_scope": "S_112291435",
+  "split": "validation",
+  "detector": "median_mad",
+  "incident_id": "DET_00375",
+  "start_time_ms": 846600000,
+  "end_time_ms": 846780000,
+  "context_start_ms": 846000000,
+  "context_end_ms": 847380000,
+  "shared_interval": true,
+  "selection": "time_and_duration_only",
+  "requested_context_windows": 10,
+  "latency_unit": "đơn vị gốc"
+}

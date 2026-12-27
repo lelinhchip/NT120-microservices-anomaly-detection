@@ -1,0 +1,5 @@
+Anomaly type,Total anomalies,MAD detected,IF detected,MAD recall,IF recall
+spike,5,5,5,1.0,1.0
+gradual,30,0,0,0.0,0.0
+sustained,40,4,0,0.1,0.0
+intermittent,6,6,0,1.0,0.0

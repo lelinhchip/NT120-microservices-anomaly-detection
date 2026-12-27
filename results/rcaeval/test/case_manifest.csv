@@ -1,0 +1,21 @@
+case,dataset,suite,system,system_name,root_cause_service,fault,fault_description,repetition,inject_time,n_metrics,n_timesteps,time_start,time_end,duration_minutes,normal_timesteps,faulty_timesteps,has_logs,n_logs,has_traces,n_traces,has_root_cause_file,incident_id,split
+re2ob_checkoutservice_cpu_2,RE2-OB,RE2,ob,Online Boutique,checkoutservice,cpu,CPU stress,2,1708475361,74,930,1708474641,1708475570,15.5,720,210,True,110067,True,199960,False,RCA_0002,test
+re2ob_checkoutservice_cpu_3,RE2-OB,RE2,ob,Online Boutique,checkoutservice,cpu,CPU stress,3,1705623539,74,1441,1705622819,1705624259,24.0,720,721,True,178461,True,408211,False,RCA_0003,test
+re2ob_checkoutservice_delay_2,RE2-OB,RE2,ob,Online Boutique,checkoutservice,delay,network delay,2,1705668921,75,1441,1705668201,1705669641,24.0,720,721,True,175563,True,402454,False,RCA_0005,test
+re2ob_checkoutservice_delay_3,RE2-OB,RE2,ob,Online Boutique,checkoutservice,delay,network delay,3,1705671342,75,1441,1705670622,1705672062,24.0,720,721,True,177282,True,404907,False,RCA_0006,test
+re2ob_currencyservice_cpu_2,RE2-OB,RE2,ob,Online Boutique,currencyservice,cpu,CPU stress,2,1705685216,75,1441,1705684496,1705685936,24.0,720,721,True,175593,True,401017,False,RCA_0008,test
+re2ob_currencyservice_cpu_3,RE2-OB,RE2,ob,Online Boutique,currencyservice,cpu,CPU stress,3,1705687618,75,1441,1705686898,1705688338,24.0,720,721,True,176460,True,403800,False,RCA_0009,test
+re2ob_currencyservice_delay_2,RE2-OB,RE2,ob,Online Boutique,currencyservice,delay,network delay,2,1705704343,76,1441,1705703623,1705705063,24.0,720,721,True,115001,True,385915,False,RCA_0011,test
+re2ob_currencyservice_delay_3,RE2-OB,RE2,ob,Online Boutique,currencyservice,delay,network delay,3,1705706604,76,1441,1705705884,1705707324,24.0,720,721,True,113758,True,379232,False,RCA_0012,test
+re2ob_emailservice_cpu_2,RE2-OB,RE2,ob,Online Boutique,emailservice,cpu,CPU stress,2,1705592998,74,1441,1705592278,1705593718,24.0,720,721,True,179964,True,410139,False,RCA_0014,test
+re2ob_emailservice_cpu_3,RE2-OB,RE2,ob,Online Boutique,emailservice,cpu,CPU stress,3,1705595469,74,1441,1705594749,1705596189,24.0,720,721,True,180925,True,412741,False,RCA_0015,test
+re2ob_emailservice_delay_2,RE2-OB,RE2,ob,Online Boutique,emailservice,delay,network delay,2,1705735702,74,1441,1705734982,1705736422,24.0,720,721,True,178743,True,406019,False,RCA_0017,test
+re2ob_emailservice_delay_3,RE2-OB,RE2,ob,Online Boutique,emailservice,delay,network delay,3,1705738059,74,1441,1705737339,1705738779,24.0,720,721,True,178830,True,407306,False,RCA_0018,test
+re2ob_productcatalogservice_cpu_2,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,cpu,CPU stress,2,1705486848,70,1441,1705486128,1705487568,24.0,720,721,True,175280,True,400287,False,RCA_0020,test
+re2ob_productcatalogservice_cpu_3,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,cpu,CPU stress,3,1705489222,70,1441,1705488502,1705489942,24.0,720,721,True,177166,True,404922,False,RCA_0021,test
+re2ob_productcatalogservice_delay_2,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,delay,network delay,2,1705514496,72,1441,1705513776,1705515216,24.0,720,721,True,158705,True,364200,False,RCA_0023,test
+re2ob_productcatalogservice_delay_3,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,delay,network delay,3,1705516829,73,1441,1705516109,1705517549,24.0,720,721,True,159592,True,365484,False,RCA_0024,test
+re2ob_recommendationservice_cpu_2,RE2-OB,RE2,ob,Online Boutique,recommendationservice,cpu,CPU stress,2,1705525832,74,1441,1705525112,1705526552,24.0,720,721,True,178115,True,406293,False,RCA_0026,test
+re2ob_recommendationservice_cpu_3,RE2-OB,RE2,ob,Online Boutique,recommendationservice,cpu,CPU stress,3,1705528257,74,1441,1705527537,1705528977,24.0,720,721,True,179564,True,410295,False,RCA_0027,test
+re2ob_recommendationservice_delay_2,RE2-OB,RE2,ob,Online Boutique,recommendationservice,delay,network delay,2,1705545315,74,1441,1705544595,1705546035,24.0,720,721,True,173760,True,396200,False,RCA_0029,test
+re2ob_recommendationservice_delay_3,RE2-OB,RE2,ob,Online Boutique,recommendationservice,delay,network delay,3,1705547762,74,1441,1705547042,1705548482,24.0,720,721,True,174200,True,396781,False,RCA_0030,test

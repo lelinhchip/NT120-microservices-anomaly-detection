@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-20",
+  "source": "User-provided Kaggle outputs; audited without rerunning collection or fault injection",
+  "notebook": {
+    "path": "notebooks/04_rcaeval_localization_evaluation.ipynb",
+    "source_filename": "NT120_RCAEval_Batch_Validation_Test.ipynb",
+    "size_bytes": 42245,
+    "sha256": "068215b1790ccc5c5d30341730a3756e2db49380eb4adc894861b9fdc94518a3",
+    "outputs_embedded": false
+  },
+  "archives": [
+    {
+      "path": "results/rcaeval/validation/RCAEval_TV3_VALIDATION_ba5485c17301.zip",
+      "source_filename": "RCAEval_TV3_VALIDATION_ba5485c17301.zip",
+      "size_bytes": 720575,
+      "sha256": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+      "planned_cases": 10,
+      "completed_cases": 10,
+      "technical_errors": 0,
+      "case_result_rows": 40
+    },
+    {
+      "path": "results/rcaeval/test/RCAEval_TV3_TEST_ba5485c17301.zip",
+      "source_filename": "RCAEval_TV3_TEST_ba5485c17301.zip",
+      "size_bytes": 1395872,
+      "sha256": "e45bd0a5deb206ace6a9a87d003f853d83a3eafce68dc216e568a15736a5c311",
+      "planned_cases": 20,
+      "completed_cases": 20,
+      "technical_errors": 0,
+      "case_result_rows": 80
+    }
+  ],
+  "experiment_config_equal_across_splits": true,
+  "validation_test_case_ids_disjoint": true,
+  "pipeline_sha256": "b3ec6ada40b535c836d778d62766e62fcd08642304670ca3ecc6c08d1233fd7b",
+  "test_observation_shortfall": {
+    "incident_id": "RCA_0002",
+    "included_in_denominator": true,
+    "contribution": "Zero Top1, Top3 and reciprocal rank for all four combinations"
+  }
+}

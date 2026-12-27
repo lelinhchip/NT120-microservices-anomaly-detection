@@ -1,0 +1,5 @@
+split,detector,n_cases,full_horizon_cases,scored_cases,alert_cases,ranked_cases,root_candidate_cases,candidate_recall_all_cases,candidate_recall_given_ranked,candidate_recall_given_alert,mean_candidates_all_cases
+test,isolation_forest,20,19,19,19,19,19,0.95,1.0,1.0,6.65
+test,median_mad,20,19,19,19,19,19,0.95,1.0,1.0,6.65
+validation,isolation_forest,10,10,10,10,10,10,1.0,1.0,1.0,7.0
+validation,median_mad,10,10,10,10,10,10,1.0,1.0,1.0,7.0

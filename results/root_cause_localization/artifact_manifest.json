@@ -1,0 +1,19 @@
+{
+  "source_notebook": {
+    "filename": "NT120_TV3_Ready_To_Import.ipynb",
+    "sha256": "82ff26d03959044e446f4228ebdbbac5cfe5c35828a6a3635526de15d0d41310"
+  },
+  "packages": [
+    {
+      "filename": "TV3_ALL_VALIDATION.zip",
+      "sha256": "ba61671a23db18cf222255ac786c30d47584fe41a0bd1927a55b283cda949f7e",
+      "bytes": 4867543
+    },
+    {
+      "filename": "TV3_ALL_TEST.zip",
+      "sha256": "73ee9121b9b95382a170807d7bb162868cd7890dcc0052f7445ea63831816137",
+      "bytes": 4438696
+    }
+  ],
+  "selection": "Top-3, episodes, demo context/plots and metadata; bulk full rankings remain in original ZIPs"
+}

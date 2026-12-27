@@ -1,0 +1,7 @@
+detector,score_rows,windows,services,edges,alerts,detected_episodes,ranked_episodes,changed_top1,alpha,app_scope,split,changed_top1_pct
+median_mad,80310,4032,41,81,5277,773,773,127,0.6,S_112291435,validation,16.429495472186286
+isolation_forest,80310,4032,41,81,3433,981,981,447,0.6,S_112291435,validation,45.56574923547401
+median_mad,92009,4032,27,39,5836,660,660,145,0.6,S_119467097,validation,21.96969696969697
+isolation_forest,92009,4032,27,39,5089,650,650,302,0.6,S_119467097,validation,46.46153846153846
+median_mad,81894,4032,26,32,1563,548,548,6,0.6,S_32048416,validation,1.094890510948905
+isolation_forest,81894,4032,26,32,4184,568,568,196,0.6,S_32048416,validation,34.50704225352113

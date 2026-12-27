@@ -17,3 +17,6 @@ outputs/
 # Hệ điều hành
 .DS_Store
 Thumbs.db
+
+# TV3 input files are supplied by feature/anomaly-detection.
+/results/full_dataset_detection/

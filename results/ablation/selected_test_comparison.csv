@@ -1,0 +1,7 @@
+split,detector,experiment,variant,method,alpha,n_cases,Top1,Top3,MRR,candidate_recall,mean_candidates,n_unranked
+test,isolation_forest,test_transfer,A_only,baseline_A,1.0,20,0.25,0.4,0.43583333333333335,0.95,6.65,1
+test,isolation_forest,test_transfer,full,frozen_graph_v1,0.6,20,0.35,0.55,0.505,0.95,6.65,1
+test,isolation_forest,test_transfer,full,validation_selected_graph,0.8,20,0.3,0.45,0.47000000000000003,0.95,6.65,1
+test,median_mad,test_transfer,A_only,baseline_A,1.0,20,0.25,0.55,0.4616666666666666,0.95,6.65,1
+test,median_mad,test_transfer,full,frozen_graph_v1,0.6,20,0.4,0.55,0.545,0.95,6.65,1
+test,median_mad,test_transfer,full,validation_selected_graph,0.0,20,0.4,0.7,0.5716666666666667,0.95,6.65,1

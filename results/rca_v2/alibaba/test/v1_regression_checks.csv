@@ -1,0 +1,7 @@
+app_scope,split,detector,detected_intervals,v1_top3_rows,v1_regression
+S_112291435,test,isolation_forest,990,5940,passed
+S_112291435,test,median_mad,787,4722,passed
+S_119467097,test,isolation_forest,296,1776,passed
+S_119467097,test,median_mad,680,4080,passed
+S_32048416,test,isolation_forest,678,4068,passed
+S_32048416,test,median_mad,530,3180,passed

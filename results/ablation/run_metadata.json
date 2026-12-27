@@ -1,0 +1,14 @@
+{
+  "protocol": "v1-known-interval-ablation",
+  "source_archives_sha256": {
+    "validation": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+    "test": "e45bd0a5deb206ace6a9a87d003f853d83a3eafce68dc216e568a15736a5c311"
+  },
+  "planned_cases": {
+    "validation": 10,
+    "test": 20
+  },
+  "test_is_previously_observed": true,
+  "component_ablation_test": "Descriptive only; no component selected using these outcomes",
+  "prediction_inputs": "Same observed scored edges, train-only topology and horizon as V1; ground truth used only for grading after ranking"
+}

@@ -1,0 +1,35 @@
+{
+  "dataset": "Alibaba Cluster Trace Microservices",
+  "split": "test",
+  "app_scopes": [
+    "S_112291435",
+    "S_119467097",
+    "S_32048416"
+  ],
+  "protocol": "rank detector-discovered intervals on existing TV2 scored inputs",
+  "alpha": 0.6,
+  "temporal_weights": [
+    0.5,
+    0.25,
+    0.25
+  ],
+  "methods": [
+    "baseline",
+    "graph",
+    "v2_temporal",
+    "v2_coverage",
+    "v2_combined"
+  ],
+  "window_ms": 60000,
+  "source_files_sha256": {
+    "tv3_mad_test.parquet": "89b2547d6b81d8ec61f72ebe2f34101f20ebfebe0f25cf2b3495451fd83e5cd8",
+    "tv3_if_test.parquet": "21d09c5e6420bc377358fbe23d7dcb37977e5670a80df96a2baa81211f6fc636",
+    "experiment_config.json": "ae4435e0204e58f9ba0350bec0cf33d3731d4a9c027a23c4c436032b68ee0fb7",
+    "call_graph.parquet": "4eb932b5f4d05c7f90eefbec6dce886fc45845d0d26a3b8c108a9e5e0d836fbd"
+  },
+  "reference_graph_source": "train_only",
+  "ground_truth_available": false,
+  "known_incident_interval": false,
+  "claim": "rank change and observation coverage only; no accuracy, recall, or MRR",
+  "ranking_source_sha256": "a0b418948a325add7db7104e32d221bbc55a05b3976d9c779e44a894a383ddf2"
+}

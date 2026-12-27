@@ -1,0 +1,11 @@
+case,dataset,suite,system,system_name,root_cause_service,fault,fault_description,repetition,inject_time,n_metrics,n_timesteps,time_start,time_end,duration_minutes,normal_timesteps,faulty_timesteps,has_logs,n_logs,has_traces,n_traces,has_root_cause_file,incident_id,split
+re2ob_checkoutservice_cpu_1,RE2-OB,RE2,ob,Online Boutique,checkoutservice,cpu,CPU stress,1,1705354566,72,1441,1705353846,1705355286,24.0,720,721,True,171322,True,391997,False,RCA_0001,validation
+re2ob_checkoutservice_delay_1,RE2-OB,RE2,ob,Online Boutique,checkoutservice,delay,network delay,1,1705666511,75,1441,1705665791,1705667231,24.0,720,721,True,177868,True,405229,False,RCA_0004,validation
+re2ob_currencyservice_cpu_1,RE2-OB,RE2,ob,Online Boutique,currencyservice,cpu,CPU stress,1,1705682817,75,1441,1705682097,1705683537,24.0,720,721,True,175589,True,401542,False,RCA_0007,validation
+re2ob_currencyservice_delay_1,RE2-OB,RE2,ob,Online Boutique,currencyservice,delay,network delay,1,1705702012,76,1441,1705701292,1705702732,24.0,720,721,True,161224,True,383583,False,RCA_0010,validation
+re2ob_emailservice_cpu_1,RE2-OB,RE2,ob,Online Boutique,emailservice,cpu,CPU stress,1,1705350165,72,1441,1705349445,1705350885,24.0,720,721,True,171212,True,392420,False,RCA_0013,validation
+re2ob_emailservice_delay_1,RE2-OB,RE2,ob,Online Boutique,emailservice,delay,network delay,1,1705733346,74,1441,1705732626,1705734066,24.0,720,721,True,178258,True,406121,False,RCA_0016,validation
+re2ob_productcatalogservice_cpu_1,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,cpu,CPU stress,1,1705340542,71,1441,1705339822,1705341262,24.0,720,721,True,172220,True,393266,False,RCA_0019,validation
+re2ob_productcatalogservice_delay_1,RE2-OB,RE2,ob,Online Boutique,productcatalogservice,delay,network delay,1,1705394578,71,1441,1705393858,1705395298,24.0,720,721,True,160317,True,365023,False,RCA_0022,validation
+re2ob_recommendationservice_cpu_1,RE2-OB,RE2,ob,Online Boutique,recommendationservice,cpu,CPU stress,1,1705345765,72,1441,1705345045,1705346485,24.0,720,721,True,171429,True,391057,False,RCA_0025,validation
+re2ob_recommendationservice_delay_1,RE2-OB,RE2,ob,Online Boutique,recommendationservice,delay,network delay,1,1705400377,71,1441,1705399657,1705401097,24.0,720,721,True,172404,True,393688,False,RCA_0028,validation
