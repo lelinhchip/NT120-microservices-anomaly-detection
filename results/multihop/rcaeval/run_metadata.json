@@ -1,0 +1,60 @@
+{
+  "dataset": "RCAEval RE2-OB",
+  "archive_sha256": {
+    "validation": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+    "test": "e45bd0a5deb206ace6a9a87d003f853d83a3eafce68dc216e568a15736a5c311"
+  },
+  "test_already_seen": true,
+  "claim": "Descriptive comparisons, not independent validation",
+  "replay_protocol": {
+    "mode": "rcaeval_post_calibration_fault_only_replay",
+    "inputs": [
+      {
+        "split": "validation",
+        "archive_sha256": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+        "n_cases": 10,
+        "window_ms": 5000,
+        "alpha": 0.6,
+        "source_protocol": "nt120-rcaeval-casewise-v1"
+      },
+      {
+        "split": "test",
+        "archive_sha256": "e45bd0a5deb206ace6a9a87d003f853d83a3eafce68dc216e568a15736a5c311",
+        "n_cases": 20,
+        "window_ms": 5000,
+        "alpha": 0.6,
+        "source_protocol": "nt120-rcaeval-casewise-v1"
+      }
+    ],
+    "include_v2": true,
+    "include_multihop": true,
+    "ranking_time": "first_alert_window_close",
+    "episode_matching": "one_to_one_first_alert_time",
+    "complete_truth": false,
+    "precision_available": false,
+    "test_already_observed": true,
+    "caveats": [
+      "The archive uses known injection labels to define training/calibration/fault phases and removes crossing-injection spans/windows before scoring.",
+      "No independent labeled normal monitoring period is available; calibration rows are excluded.",
+      "Alert availability is approximated by window close; actual trace completion, telemetry ingestion, and processing delays are not measured by the archive.",
+      "Replay uses all available fault-phase rows. The truth label covers only the first 180 s. Unmatched episodes include episodes outside that labeled interval and duplicate alerts; they are not interpreted as false positives.",
+      "The first-alert rank uses one closed window, not the original 180 s known-interval ranking. Consequently temporal persistence has very limited information in this protocol.",
+      "Incomplete observation cases are kept. A first-alert ranking can succeed if a sufficient window exists even when the full original 180 s horizon was not observed.",
+      "Previously viewed test cases are descriptive; not a new independent final benchmark."
+    ]
+  },
+  "methods": [
+    "baseline",
+    "graph",
+    "v2_temporal",
+    "v2_coverage",
+    "v2_combined",
+    "multihop"
+  ],
+  "alpha": 0.6,
+  "max_hops": 3,
+  "decay": 0.8,
+  "beta": 0.5,
+  "parameter_selection": "Fixed heuristic defaults; no optimization on test",
+  "ranking_source_sha256": "28a66b04bcbcdd1338e330afe3931adcd7f5bd4c79fab5012298702bb4005a12"
+}

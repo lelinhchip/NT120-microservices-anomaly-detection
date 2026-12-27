@@ -1,0 +1,7 @@
+split,app_scope,detector,n_scored_rows,alerts,incidents,ranked_incidents,changed_top1_vs_v1,changed_top1_vs_v2c,incidents_with_bonus
+test,S_112291435,median_mad,79321,5191,787,787,117,2,260
+test,S_112291435,isolation_forest,79321,2782,990,990,363,11,237
+test,S_119467097,median_mad,90122,5713,680,680,91,13,510
+test,S_119467097,isolation_forest,90122,6861,296,296,183,4,226
+test,S_32048416,median_mad,81691,1077,530,530,23,5,47
+test,S_32048416,isolation_forest,81691,2680,678,678,173,19,119

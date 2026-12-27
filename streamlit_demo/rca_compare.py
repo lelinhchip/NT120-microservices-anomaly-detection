@@ -1,84 +1,49 @@
-"""Streamlit presentation shared by sample/upload and Alibaba modes."""
+"""Compare rankings within the selected RCA interval."""
 import pandas as pd
 import streamlit as st
 
+from engine import truth
+
 METHOD_LABELS = {
-    'baseline': 'Baseline (không graph)',
-    'graph': 'Graph V1',
-    'v2_temporal': 'V2a · Độ bền bất thường',
-    'v2_coverage': 'V2b · Độ phủ graph',
-    'v2_combined': 'V2c · Kết hợp',
+    "baseline": "Baseline",
+    "graph": "Graph V1",
+    "v2_combined": "Graph V2c",
+    "multihop": "Multi-hop",
+    "v2_temporal": "V2a · Độ bền",
+    "v2_coverage": "V2b · Độ phủ",
 }
+MAIN_METHODS = ["baseline", "graph", "v2_combined", "multihop"]
 
 
 def comparison_table(ranks):
-    """Return comparable ranks by service; missing rankings remain missing."""
-    parts = []
-    for method, frame in ranks.items():
-        if method in METHOD_LABELS and not frame.empty:
-            parts.append(frame.set_index('service_id')['rank'].rename(METHOD_LABELS[method]))
+    parts = [
+        ranks[method].set_index("service_id")["rank"].rename(label)
+        for method, label in METHOD_LABELS.items() if not ranks[method].empty
+    ]
     if not parts:
         return pd.DataFrame()
     table = pd.concat(parts, axis=1)
-    if 'Graph V1' in table and 'V2c · Kết hợp' in table:
-        table['Thay đổi hạng (V1 − V2c)'] = table['Graph V1'] - table['V2c · Kết hợp']
-    order = 'V2c · Kết hợp' if 'V2c · Kết hợp' in table else table.columns[0]
-    return table.sort_values(order, kind='stable').reset_index()
+    if {"Graph V1", "Graph V2c"} <= set(table):
+        table["Thay đổi hạng (V1 − V2c)"] = table["Graph V1"] - table["Graph V2c"]
+    order = "Graph V2c" if "Graph V2c" in table else table.columns[0]
+    return table.sort_values(order, kind="stable").reset_index()
 
 
-def show_comparison(ranks, draw_rank, *, key, true_service=None):
-    if not ranks or all(frame.empty for frame in ranks.values()):
-        return
-    st.subheader('So sánh khoanh vùng V1 và V2')
-    st.caption('Cùng detector, khoảng thời gian và tập dịch vụ ứng viên. V2 là phương pháp thử nghiệm; điểm không phải xác suất nguyên nhân.')
-    ordered = [m for m in METHOD_LABELS if m in ranks]
-    graph = ranks.get('graph', pd.DataFrame())
-    full = ranks.get('v2_combined', pd.DataFrame())
-    if not full.empty:
-        for col, title, rows in zip(st.columns(2), ['Graph V1 · Top 3', 'V2c kết hợp · Top 3'], [graph, full]):
-            with col:
-                st.markdown('**' + title + '**')
-                draw_rank(rows)
-        if full.score.nunique() == 1:
-            st.warning('Các điểm V2 đồng hạng; thứ tự tên dịch vụ không thể hiện mức chắc chắn.')
-    table = comparison_table(ranks)
-    st.dataframe(table, hide_index=True, width='stretch')
-    st.caption('Thay đổi dương nghĩa là dịch vụ được đẩy lên trong V2c, không đồng nghĩa xếp hạng tốt hơn khi chưa biết nhãn thật.')
-    if true_service is not None:
+def show_comparison(ranks, *, case, method):
+    if case and st.checkbox("Đối chiếu nhãn thật của ca mẫu", key=f"truth_{case}"):
+        service = truth(case)
+        result = ranks[method].loc[ranks[method].service_id.eq(service), "rank"]
+        rank = f"Hạng {int(result.iloc[0])} trong {METHOD_LABELS[method]}." if len(result) else "Chưa có hạng trong khoảng đang chọn."
+        st.write(f"**Nhãn RCAEval:** {service} · {rank}")
+        st.caption("Nhãn thuộc ca mẫu và chỉ dùng để đối chiếu. Mỗi incident được detector tách độc lập.")
         hits = []
-        for m in ordered:
-            rows = ranks[m]
-            hit = rows.loc[rows.service_id.eq(true_service), 'rank'] if not rows.empty else pd.Series(dtype=float)
-            hits.append({'Phương pháp': METHOD_LABELS[m], 'Hạng nhãn thật': int(hit.iloc[0]) if len(hit) else None})
-        st.write(f'Nhãn RCAEval: **{true_service}**')
-        st.dataframe(pd.DataFrame(hits), hide_index=True, width='stretch')
-    with st.expander('Giải thích và kiểm tra độ phủ V2'):
-        st.write('V2a dùng điểm cực đại, trung bình và tỷ lệ cảnh báo trên các cửa sổ quan sát được. V2b giảm hỗ trợ từ graph khi thiếu các cạnh/cửa sổ dự kiến từ train. V2c kết hợp hai ý tưởng. Không xem dữ liệu thiếu là độ trễ bằng 0.')
-        variants = [m for m in ordered if m.startswith('v2_') and not ranks[m].empty]
-        if not variants:
-            st.info('Không có kết quả V2.')
-            return
-        m = st.selectbox('Biến thể', variants, format_func=METHOD_LABELS.get, index=len(variants)-1, key=key+'_method')
-        r = ranks[m]
-        s = st.selectbox('Dịch vụ', r.service_id.tolist(), key=key+'_service_'+m)
-        row = r.loc[r.service_id.eq(s)].iloc[0]
-        cols = st.columns(3)
-        cols[0].metric('Điểm cục bộ A', f'{row.A:.3f}')
-        cols[1].metric('Điểm graph P', f'{row.P:.3f}')
-        cols[2].metric('Điểm xếp hạng', f'{row.score:.3f}')
-        if 'incoming_coverage' in row:
-            cols = st.columns(2)
-            cols[0].metric('Độ phủ cạnh/cửa sổ đi vào', f'{row.incoming_coverage:.1%}')
-            cols[1].metric('Độ phủ cạnh/cửa sổ đi ra', f'{row.outgoing_coverage:.1%}')
-            if not bool(row.get('reference_node', True)):
-                st.caption('Dịch vụ chưa có trong graph train; không suy ra đây là nút lá hoặc có topology đầy đủ.')
-            elif bool(row.get('structural_leaf', False)):
-                st.caption('Không có cạnh ra trong graph train (nút lá cấu trúc); không đánh đồng với cạnh ra bị thiếu khi quan sát.')
-            elif row.outgoing_coverage < 1:
-                st.warning('Có cạnh/cửa sổ đi ra không được chấm điểm. Chênh lệch vào–ra có thể kém tin cậy.')
-        st.write(str(row.explanation))
-        columns = [c for c in ['rank','service_id','score','A','P','difference','support','P_unadjusted',
-                               'expected_in_edges','observed_in_edges','expected_out_edges','observed_out_edges',
-                               'incoming_edge_coverage','outgoing_edge_coverage','incoming_coverage','outgoing_coverage',
-                               'reference_node','structural_leaf'] if c in r]
-        st.dataframe(r[columns], hide_index=True, width='stretch')
+        for key, label in METHOD_LABELS.items():
+            rows = ranks[key]
+            hit = rows.loc[rows.service_id.eq(service), "rank"]
+            hits.append({"Phương pháp": label, "Hạng nhãn thật": int(hit.iloc[0]) if len(hit) else None})
+        st.dataframe(pd.DataFrame(hits), hide_index=True, width="stretch", height=245)
+
+    table = comparison_table(ranks)
+    if not table.empty:
+        st.dataframe(table, hide_index=True, width="stretch", height=245)
+        st.caption("Các cột cùng detector và khoảng thời gian. Thay đổi dương là được ưu tiên hơn ở Graph V2c.")

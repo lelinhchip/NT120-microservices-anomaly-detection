@@ -1,0 +1,25 @@
+{
+  "dataset": "Alibaba",
+  "ground_truth_available": false,
+  "claim": "Ranking changes, not accuracy",
+  "input_sha256": {
+    "tv3_mad_test.parquet": "89b2547d6b81d8ec61f72ebe2f34101f20ebfebe0f25cf2b3495451fd83e5cd8",
+    "tv3_if_test.parquet": "21d09c5e6420bc377358fbe23d7dcb37977e5670a80df96a2baa81211f6fc636",
+    "experiment_config.json": "ae4435e0204e58f9ba0350bec0cf33d3731d4a9c027a23c4c436032b68ee0fb7",
+    "call_graph.parquet": "4eb932b5f4d05c7f90eefbec6dce886fc45845d0d26a3b8c108a9e5e0d836fbd"
+  },
+  "methods": [
+    "baseline",
+    "graph",
+    "v2_temporal",
+    "v2_coverage",
+    "v2_combined",
+    "multihop"
+  ],
+  "alpha": 0.6,
+  "max_hops": 3,
+  "decay": 0.8,
+  "beta": 0.5,
+  "parameter_selection": "Fixed heuristic defaults; no optimization on test",
+  "ranking_source_sha256": "28a66b04bcbcdd1338e330afe3931adcd7f5bd4c79fab5012298702bb4005a12"
+}

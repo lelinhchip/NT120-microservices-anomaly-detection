@@ -1,0 +1,21 @@
+digraph calls {
+rankdir=LR; graph [bgcolor="transparent",nodesep=.36,ranksep=.65];
+node [shape=box,style="rounded,filled",fontname="Arial",fontsize=11,color="#9cb1bf",fillcolor="#e9f0f5",fontcolor="#20374a"];
+edge [fontname="Arial",fontsize=9,arrowsize=.7];
+n0 [label="#1 checkoutservice\nR=0.916",fillcolor="#b53727",fontcolor="white",penwidth=3];
+n1 [label="#3 currencyservice\nR=0.414",fillcolor="#23659b",fontcolor="white",penwidth=1];
+n2 [label="emailservice",fillcolor="#e9f0f5",fontcolor="#20374a",penwidth=1];
+n3 [label="#2 frontendservice\nR=0.600",fillcolor="#b86815",fontcolor="white",penwidth=1];
+n4 [label="paymentservice",fillcolor="#e9f0f5",fontcolor="#20374a",penwidth=1];
+n5 [label="productcatalogservice",fillcolor="#e9f0f5",fontcolor="#20374a",penwidth=1];
+n6 [label="recommendationservice",fillcolor="#e9f0f5",fontcolor="#20374a",penwidth=1];
+n3 -> n0 [label="26/26 cảnh báo",color="#d14936",fontcolor="#d14936",style=solid,penwidth=2.5];
+n0 -> n1 [label="1/26 cảnh báo",color="#d14936",fontcolor="#d14936",style=solid,penwidth=2.5];
+n0 -> n2 [label="0/24 cảnh báo · 24/26 slot",color="#71869a",fontcolor="#71869a",style=solid,penwidth=1];
+n0 -> n4 [label="0/25 cảnh báo · 25/26 slot",color="#71869a",fontcolor="#71869a",style=solid,penwidth=1];
+n0 -> n5 [label="0/26 cảnh báo",color="#71869a",fontcolor="#71869a",style=solid,penwidth=1];
+n3 -> n1 [label="1/26 cảnh báo",color="#d14936",fontcolor="#d14936",style=solid,penwidth=2.5];
+n3 -> n6 [label="1/26 cảnh báo",color="#d14936",fontcolor="#d14936",style=solid,penwidth=2.5];
+n3 -> n5 [label="0/26 cảnh báo",color="#71869a",fontcolor="#71869a",style=solid,penwidth=1];
+n6 -> n5 [label="2/26 cảnh báo",color="#d14936",fontcolor="#d14936",style=solid,penwidth=2.5];
+}

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 set "BASE=%~dp0.venv"
 if not exist "%BASE%\Scripts\python.exe" set "BASE=F:\NT120-demo-env"
 if not exist "%BASE%\Scripts\python.exe" (
@@ -19,5 +19,5 @@ if not errorlevel 1 (
  start "" http://127.0.0.1:8512/
  exit /b 0
 )
-"%BASE%\Scripts\python.exe" -m streamlit run app.py --server.address 127.0.0.1 --server.port 8512 --browser.serverAddress 127.0.0.1 --server.headless false --browser.gatherUsageStats false --server.fileWatcherType none --server.maxUploadSize 50 --theme.base light --theme.primaryColor "#08796e"
+"%BASE%\Scripts\python.exe" -m streamlit run streamlit_demo/app.py --server.address 127.0.0.1 --server.port 8512 --browser.serverAddress 127.0.0.1 --server.headless false --browser.gatherUsageStats false --server.fileWatcherType none
 if errorlevel 1 pause
