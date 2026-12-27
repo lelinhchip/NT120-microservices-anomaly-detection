@@ -35,7 +35,7 @@ st.html("""
     align-items: baseline; gap: .55rem; font-variant-numeric: tabular-nums;}
 .candidate-title strong {overflow-wrap: anywhere;}
 .candidate-title span {font-weight: 700; color: var(--rank-color);}
-.candidate small {display: block; color: #435a73; margin-top: .28rem;}
+.candidate small {display: block; color: #435a73; margin-top: .25rem; font-size: .76rem; line-height: 1.3;}
 .score-track {height: 5px; background: #e4eaf1; border-radius: 5px; margin-top: .45rem;}
 .score-track span {display: block; height: 100%; border-radius: 5px; background: var(--rank-color);}
 @media (max-width: 700px) {.nt120-heading {padding: .85rem;}}
