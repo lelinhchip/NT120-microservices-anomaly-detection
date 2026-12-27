@@ -1,0 +1,3 @@
+detector,test_rows,scored_rows,unscored_rows,eligibility_mismatches,validation
+Median/MAD,255059,251134,3925,0,PASSED
+Isolation Forest,255059,251134,3925,0,PASSED

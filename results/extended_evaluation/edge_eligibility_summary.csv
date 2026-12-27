@@ -1,0 +1,4 @@
+category,edges,percentage
+Eligible edges,165,41.25
+Insufficient training history,184,46.0
+No training history,51,12.75

@@ -1,0 +1,4 @@
+split,total_observations,eligible_observations,ineligible_observations,eligible_coverage_pct
+train,723311,721009,2302,99.68174132565383
+validation,257718,254213,3505,98.63998634166026
+test,255059,251134,3925,98.46114036360215

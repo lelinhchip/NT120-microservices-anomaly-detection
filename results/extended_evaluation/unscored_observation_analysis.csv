@@ -1,0 +1,4 @@
+reason,active_edges,test_observations,percentage
+Eligible,152,251134,98.46114036360215
+Insufficient training history,83,1043,0.40892499382495817
+No training history,27,2882,1.1299346425728949

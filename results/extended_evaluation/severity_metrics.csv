@@ -1,0 +1,7 @@
+detector,severity,total_anomalies,detected,missed,recall
+Median/MAD,mild,4186,3971,215,0.9486383182035356
+Median/MAD,moderate,4186,4186,0,1.0
+Median/MAD,severe,4185,4185,0,1.0
+Isolation Forest,mild,4186,2772,1414,0.6622073578595318
+Isolation Forest,moderate,4186,2806,1380,0.6703296703296703
+Isolation Forest,severe,4185,2822,1363,0.6743130227001195

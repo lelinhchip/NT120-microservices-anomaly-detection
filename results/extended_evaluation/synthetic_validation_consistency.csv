@@ -1,0 +1,3 @@
+detector,validation_rows,score_mismatches,status
+Median/MAD,254213,0,PASSED
+Isolation Forest,254213,0,PASSED
