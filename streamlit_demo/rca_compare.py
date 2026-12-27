@@ -8,6 +8,7 @@ METHOD_LABELS = {
     'v2_temporal': 'V2a · Độ bền bất thường',
     'v2_coverage': 'V2b · Độ phủ graph',
     'v2_combined': 'V2c · Kết hợp',
+    'multihop': 'Multi-hop · Thử nghiệm',
 }
 
 
@@ -29,8 +30,8 @@ def comparison_table(ranks):
 def show_comparison(ranks, draw_rank, *, key, true_service=None):
     if not ranks or all(frame.empty for frame in ranks.values()):
         return
-    st.subheader('So sánh khoanh vùng V1 và V2')
-    st.caption('Cùng detector, khoảng thời gian và tập dịch vụ ứng viên. V2 là phương pháp thử nghiệm; điểm không phải xác suất nguyên nhân.')
+    st.subheader('So sánh khoanh vùng V1 và V2 · Multi-hop')
+    st.caption('Cùng detector, khoảng thời gian và tập dịch vụ ứng viên. V2 và Multi-hop là phương pháp thử nghiệm; điểm không phải xác suất nguyên nhân.')
     ordered = [m for m in METHOD_LABELS if m in ranks]
     graph = ranks.get('graph', pd.DataFrame())
     full = ranks.get('v2_combined', pd.DataFrame())
@@ -41,6 +42,9 @@ def show_comparison(ranks, draw_rank, *, key, true_service=None):
                 draw_rank(rows)
         if full.score.nunique() == 1:
             st.warning('Các điểm V2 đồng hạng; thứ tự tên dịch vụ không thể hiện mức chắc chắn.')
+    if 'multihop' in ranks and not ranks['multihop'].empty:
+        st.markdown('**Multi-hop · Top 3**')
+        draw_rank(ranks['multihop'])
     table = comparison_table(ranks)
     st.dataframe(table, hide_index=True, width='stretch')
     st.caption('Thay đổi dương nghĩa là dịch vụ được đẩy lên trong V2c, không đồng nghĩa xếp hạng tốt hơn khi chưa biết nhãn thật.')

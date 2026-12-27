@@ -3,8 +3,9 @@ import time
 import streamlit as st
 import pandas as pd
 from hashlib import sha256
-from engine import parse, require, T, Y, K, compare_v2
-from rca_compare import show_comparison
+from engine import parse, require, T, Y, K
+from graph_view import select_incident, show_dashboard, show_benchmark
+from src.localization.incidents import export_ranks, export_edges
 import alibaba_if as ai
 
 def show(draw_rank, csv_bytes):
@@ -45,7 +46,7 @@ def show(draw_rank, csv_bytes):
         data=ai.demo_input()
         st.markdown(f'**{ai.FOCUS}** · Từ {ai.START} đến trước {ai.END} ms · 3 cửa sổ test')
     else:
-        st.caption('CSV hoặc Parquet, một ứng dụng, cùng đơn vị Alibaba. Dùng các cột service, caller, callee, window_start_ms, latency_median. Mốc từ 967680000 ms, chia hết cho 60000. Chọn một khoảng sự cố cho mỗi lần xếp hạng.')
+        st.caption('CSV hoặc Parquet, một ứng dụng, cùng đơn vị Alibaba. Dùng các cột service, caller, callee, window_start_ms, latency_median. Mốc từ 967680000 ms, chia hết cho 60000. Các incident sẽ được tách từ cảnh báo của detector.')
         file=st.file_uploader('Dữ liệu 60 giây',type=['csv','parquet'],key='ali_file')
         if file is None:
             return
@@ -65,39 +66,30 @@ def show(draw_rank, csv_bytes):
         with st.spinner('Đang kiểm tra tệp, nạp mô hình và tính điểm…'):
             bundle=ai.load_bundle(meta)
             scored=ai.score(bundle,data)
-            ranks=ai.ranking(bundle,scored)
-            if ranks:
-                ranks.update(compare_v2(scored.dropna(subset=['anomaly_score']),
-                                        set(bundle['topology'][data.service.iloc[0]]),
-                                        int(meta['window_ms']),incident_id='alibaba',
-                                        interval=(int(data[T].min()),int(data[T].max())+int(meta['window_ms']))))
+            topology=set(bundle['topology'][data.service.iloc[0]])
             del bundle
-            st.session_state.ali_result=(key,scored,ranks,time.perf_counter()-start)
+            st.session_state.ali_result=(key,scored,topology,time.perf_counter()-start)
     if 'ali_result' not in st.session_state:
         st.info('Nhấn nút trên để đọc mô hình từ ổ đĩa. Bước này không huấn luyện lại.')
         return
-    _,scored,ranks,elapsed=st.session_state.ali_result
+    _,scored,topology,elapsed=st.session_state.ali_result
     valid=scored.dropna(subset=['anomaly_score'])
     st.success(f'Đã nạp từ ổ đĩa · Không huấn luyện lại · {elapsed:.2f} giây')
     st.write(f"**{len(valid)} / {len(data)}** dòng được chấm · **{len(valid[K].drop_duplicates())}** cạnh có mô hình · **{int(valid.is_anomaly.sum())}** cảnh báo")
     if len(valid)<len(data):
         st.caption(f'{len(data)-len(valid)} dòng thiếu mô hình được để trống và loại khỏi xếp hạng.')
-    if ranks:
-        st.subheader('Top 3 dịch vụ cần kiểm tra')
-        for c,method,title in zip(st.columns(2),['baseline','graph'],['Baseline · Điểm A','Đồ thị · Điểm R']):
-            with c:
-                st.markdown('**'+title+'**')
-                draw_rank(ranks[method])
-        st.caption('Graph kết hợp 60% điểm cục bộ và 40% hỗ trợ từ đồ thị. Alibaba chưa có nhãn độc lập để xác nhận nguyên nhân.')
-        with st.expander('Giải thích thứ hạng'):
-            st.dataframe(ranks['graph'],hide_index=True,width='stretch')
-        show_comparison(ranks,draw_rank,key='alibaba_v2')
-    else:
-        st.info('Không có cảnh báo vượt ngưỡng để xếp hạng.')
+    rca_key='ali_rca_'+key[-1][:12]
+    result,episodes=select_incident(scored,data,topology,int(meta['window_ms']),key=rca_key,
+        origin=int(data[T].min()),threshold=float(meta['threshold']),detector='Isolation Forest')
+    if result is not None:
+        st.caption('Alibaba chưa có nhãn nguyên nhân độc lập; ranking dùng để ưu tiên điều tra.')
+        show_dashboard(result,draw_rank,key=rca_key+'_'+result.incident_id+'_'+result.mode,threshold=float(meta['threshold']))
+    show_benchmark(key='rca_alibaba')
     with st.expander('Xem điểm và cảnh báo theo cạnh'):
         st.caption('Chỉ giữ điểm khi độ trễ vượt trung vị train của cạnh. Cảnh báo khi điểm cao hơn ngưỡng chung.')
         st.dataframe(scored.sort_values('anomaly_score',ascending=False).head(500),hide_index=True,width='stretch')
     st.download_button('Tải điểm Isolation Forest',csv_bytes(scored),'Alibaba_scores.csv','text/csv')
-    if ranks:
-        table=pd.concat([df.assign(method=m) for m,df in ranks.items()])
-        st.download_button('Tải thứ hạng Alibaba',csv_bytes(table),'Alibaba_ranking.csv','text/csv')
+    if result is not None:
+        st.download_button('Tải ranking khoảng đang chọn',csv_bytes(export_ranks(result,'Isolation Forest',meta['threshold'])),'Alibaba_ranking.csv','text/csv')
+        st.download_button('Tải danh sách incident',csv_bytes(episodes.assign(detector='Isolation Forest',threshold=meta['threshold'],window_ms=int(meta['window_ms']))),'Alibaba_incidents.csv','text/csv')
+        st.download_button('Tải bằng chứng cạnh',csv_bytes(export_edges(result,'Isolation Forest',meta['threshold'])),'Alibaba_incident_edges.csv','text/csv')

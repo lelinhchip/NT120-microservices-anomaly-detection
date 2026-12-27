@@ -17,7 +17,7 @@ python -m streamlit run streamlit_demo/app.py --server.address 127.0.0.1 --serve
 
 1. Mở [chế độ Alibaba](http://127.0.0.1:8512/?mode=alibaba) và mở **Xem tệp mô hình và cấu hình đã lưu**. [current.json](models/current.json) ghi số mô hình, ngưỡng, phiên bản scikit-learn và SHA-256. Gói Joblib chứa cây đã học, trung vị train theo từng cạnh và đồ thị tham chiếu. Chỉ nạp model từ repo hoặc máy tin cậy.
 2. Giữ **Mẫu test 180 giây** rồi nhấn **Nạp mô hình và chấm điểm**. Ứng dụng đọc [67 dòng đầu vào](examples/Alibaba_IF_180s.csv) của `S_119467097` trong khoảng [1112100000, 1112280000) ms. Mỗi dòng thể hiện một cạnh trong cửa sổ 60 giây. Ứng dụng gọi `score_samples` trên mô hình đã lưu, giữ điểm khi độ trễ vượt trung vị train và cảnh báo khi điểm lớn hơn 0,5428344453688294. Kết quả dự kiến có 26 cạnh, 9 cảnh báo.
-3. So sánh Top-3. Baseline lần lượt là `MS_72770`, `MS_13141`, `MS_37691`. Đồ thị ưu tiên `MS_37691`, `MS_72770`, `MS_28758`. Đây là thứ tự kiểm tra đề xuất vì Alibaba thiếu nhãn nguyên nhân độc lập.
+3. Chọn **Toàn bộ test · đối chiếu cũ** để so sánh Top-3 của phiên bản cũ. Baseline lần lượt là `MS_72770`, `MS_13141`, `MS_37691`. Đồ thị ưu tiên `MS_37691`, `MS_72770`, `MS_28758`. Đây là thứ tự kiểm tra đề xuất vì Alibaba thiếu nhãn nguyên nhân độc lập.
 4. Với dữ liệu khác, chọn **Tải dữ liệu Alibaba mới** trong cùng chế độ. Dùng CSV hoặc Parquet có `service`, `caller`, `callee`, `window_start_ms`, `latency_median`. Mỗi tệp chỉ chứa một ứng dụng đã học, các mốc là bội số của 60000 từ 967680000 ms trở đi, theo cùng trục thời gian và đơn vị độ trễ gốc. Cạnh chưa có mô hình sẽ để trống điểm và bị loại khỏi xếp hạng.
 
 | Mã ứng dụng | Số mô hình theo cạnh |
@@ -42,7 +42,7 @@ Mở **Huấn luyện và lưu mô hình** → **Huấn luyện và lưu trên m
 ## RCAEval và chế độ tải tệp để chạy cả hai detector
 
 1. Mở Dữ liệu mẫu, chọn RCA_0006. Ứng dụng tự chạy từ độ trễ, không lấy điểm từ CSV đã tính. Nhấn Chạy cả 2 detector nếu muốn chạy lại.
-2. Xem 294 cửa sổ theo cạnh, 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest. Chọn Isolation Forest để xem Top 3 đồ thị gồm checkoutservice, productcatalogservice và frontendservice. Mở phần giải thích để xem từng caller đóng góp cho U.
+2. Xem 294 cửa sổ theo cạnh, 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest. Chọn Isolation Forest và **Toàn bộ test · đối chiếu cũ** để xem Top-3 Graph V1 cũ gồm checkoutservice, productcatalogservice và frontendservice. Chế độ mặc định tách incident nên Top-3 có thể khác. Mở Explainable RCA để xem các thành phần và bằng chứng cạnh.
 3. Mở biểu đồ recommendationservice → productcatalogservice, xem giây 18. Một detector vượt ngưỡng và một detector không vượt ngưỡng. Bật đối chiếu nhãn sau khi đã xếp hạng.
 4. Chọn Tải tệp mới. Riêng trên Minato, thử F:\NT120-demo-env\examples\fresh.csv (lời gọi mô phỏng, 5 giây) hoặc RCA_0006.csv (đã chia theo phase). Nhấn Chạy cả 2 detector. Đổi detector để so sánh Top 3. Tải điểm và bảng xếp hạng CSV.
 5. Trên Minato, thử Dùng tệp lịch sử riêng. Chọn new.parquet cho Dữ liệu mới và history.csv cho Lịch sử bình thường trong cùng thư mục examples. Đây là hai phần của RCA_0006.
@@ -53,13 +53,13 @@ Mở **Huấn luyện và lưu mô hình** → **Huấn luyện và lưu trên m
 - Dữ liệu cửa sổ cần caller, callee, window_start_ms, latency_median. Mỗi cạnh có một dòng trên mỗi mốc. Tất cả thời gian là số nguyên mili giây. Dùng cùng đơn vị độ trễ trong cả hai tệp. Tùy chọn phase có ba giá trị train, calibration, test theo thời gian, cũng chấp nhận validation thay cho calibration và fault thay cho test.
 - Dữ liệu lời gọi cần caller, callee, timestamp_ms, latency_ms. Ứng dụng căn cửa sổ theo bội số độ dài cửa sổ từ mốc 0 và lấy trung vị. Cột phase không được giữ khi gộp. Với hai tệp, dùng cùng độ dài và cách căn cửa sổ.
 - Nếu đưa vào một tệp không có phase, chọn tỷ lệ mốc cuối dành cho test, mặc định 20%. Khi dùng hai tệp, toàn bộ tệp mới là test. Lịch sử phải sớm hơn đoạn kiểm tra và đại diện cho vận hành bình thường. Dữ liệu lịch sử tự chia theo các mốc thời gian duy nhất, khoảng 2/3 train và 1/3 hiệu chỉnh. Cần tối thiểu 60 cửa sổ train và 20 cửa sổ hiệu chỉnh trên từng cạnh. Cạnh thiếu lịch sử sẽ được báo và loại khỏi phân tích.
-- Ứng dụng phân tích một khoảng sự cố mỗi lần. Hãy tách riêng từng sự cố nếu cần nhiều bảng xếp hạng. Không cần nhãn nguyên nhân hoặc điểm detector. Kết quả gắn với phiên trình duyệt, hãy tải CSV để lưu lại.
+- Ứng dụng tự tách các chuỗi cửa sổ liên tiếp có cảnh báo; chọn incident và chế độ xếp hạng. Tải ranking của khoảng đang chọn. Không cần nhãn nguyên nhân hoặc điểm detector. Kết quả gắn với phiên trình duyệt, hãy tải CSV để lưu lại.
 
 ## Cách tính khi chạy cả hai detector
 
 engine.py gọi trực tiếp mã trong src/detection và src/localization của nhóm. Mỗi lần bấm chạy đều tính lại Median/MAD với tối đa 30 cửa sổ quá khứ (tối thiểu 20) và fit Isolation Forest theo cạnh với 100 cây, seed 42, đặc trưng latency_median. IF chỉ giữ điểm khi độ trễ cao hơn trung vị train. Với từng detector, ngưỡng chung là phân vị 95% của điểm hiệu chỉnh trên các cạnh đủ lịch sử. Điểm lớn hơn ngưỡng mới tạo cảnh báo.
 
-Nếu có cảnh báo, TV3 lấy điểm lớn nhất của từng cạnh trên toàn khoảng kiểm tra và chuẩn hóa min–max. Baseline dùng A. Xếp hạng đồ thị dùng R = 0,6 A + 0,4 P. U là giá trị lớn nhất của min(A của caller, điểm cạnh vào) trên các caller khác dịch vụ đang xét. P = 0,5 max(điểm vào lớn nhất − điểm ra lớn nhất, 0) + 0,5 U. Trường hợp đồng điểm sắp theo tên. Không có cảnh báo thì không xếp hạng. Top 3 là gợi ý điều tra, không phải xác suất nguyên nhân.
+Nếu có cảnh báo, TV3 lấy điểm lớn nhất của từng cạnh trên khoảng đang chọn (không nhất thiết toàn test) và chuẩn hóa min–max. Baseline dùng A. Xếp hạng đồ thị dùng R = 0,6 A + 0,4 P. U là giá trị lớn nhất của min(A của caller, điểm cạnh vào) trên các caller khác dịch vụ đang xét. P = 0,5 max(điểm vào lớn nhất − điểm ra lớn nhất, 0) + 0,5 U. Trường hợp đồng điểm sắp theo tên. Không có cảnh báo thì không xếp hạng. Top 3 là gợi ý điều tra, không phải xác suất nguyên nhân.
 
 ## Kiểm thử
 
@@ -76,6 +76,22 @@ Trên Minato có thể thay đường dẫn Python bằng `F:\NT120-demo-env\Scr
 
 ## Bổ sung demo RCA V2
 
-Demo so sánh V1 với V2a (temporal), V2b (graph coverage), V2c (kết hợp), giữ nguyên detector và checkpoint. Sau khi chạy hai detector ở Dữ liệu mẫu/Tải tệp mới hoặc nạp model Alibaba, xem **So sánh khoanh vùng V1 và V2**: Top 3 V1/V2c, bảng hạng toàn bộ năm phương pháp, thành phần A/P, cạnh đi vào/ra dự kiến và quan sát được. Với file đã chia cửa sổ, chọn đúng độ dài cửa sổ đầu vào (ví dụ RCAEval 5 giây, Alibaba 60 giây) và mốc căn theo lưới. Chưa có nhãn thật trên Alibaba nên thay đổi hạng không được diễn giải là tăng accuracy. Nhãn ca RCAEval chỉ đưa vào UI đối chiếu khi người dùng bật tùy chọn; ranking không dùng nhãn.
+Demo so sánh V1 với V2a (temporal), V2b (graph coverage), V2c (kết hợp), giữ nguyên detector và checkpoint. Sau khi chạy hai detector ở Dữ liệu mẫu/Tải tệp mới hoặc nạp model Alibaba, xem **So sánh khoanh vùng V1 và V2**: Top 3 V1/V2c, bảng hạng các phương pháp, thành phần A/P, cạnh đi vào/ra dự kiến và quan sát được. Với file đã chia cửa sổ, chọn đúng độ dài cửa sổ đầu vào (ví dụ RCAEval 5 giây, Alibaba 60 giây) và mốc căn theo lưới. Chưa có nhãn thật trên Alibaba nên thay đổi hạng không được diễn giải là tăng accuracy. Nhãn ca RCAEval chỉ đưa vào UI đối chiếu khi người dùng bật tùy chọn; ranking không dùng nhãn.
 
 Kiểm thử giữ nguyên `check_demo.py` và `check_alibaba.py`, bổ sung kiểm tra tập ứng viên V2 và điểm nằm trong [0,1]. Xem thêm [thiết kế](../docs/TV3_DEVELOPMENT_PLAN.md) và [kết quả](../docs/TV3_V2_RESULTS.md).
+
+## RCA Graph Dashboard, incident, Multi-hop
+
+1. Chọn detector; bảng incident và timeline được xây dựng riêng cho detector đó. Mốc nối tiếp có cảnh báo mới thuộc cùng incident; mốc thiếu hoặc không cảnh báo ngắt episode.
+2. Chọn **Theo incident · hồi cứu**, **Tại cảnh báo đầu tiên**, hoặc **Toàn bộ test · đối chiếu cũ**. First-alert chỉ dùng cửa sổ đầu tiên, mặc dù timeline mang tính điều hướng hồi cứu.
+3. Chọn Graph V1 (mặc định), V2 hoặc Multi-hop. Top-3 cùng graph, bảng bằng chứng và explanation được tính cho cùng một khoảng. Không tô cạnh thiếu điểm thành bình thường; graph giới hạn hiển thị 30 cạnh, không giới hạn ranking.
+4. Tải CSV ranking (kèm detector, ngưỡng, incident, chế độ, cận thời gian) và bằng chứng cạnh. Nhãn mẫu chỉ đối chiếu, không phải nhãn của từng episode.
+5. Mở phần đánh giá RCAEval từ notebook 09 để so sánh theo detector, split, protocol. Không xem đây là accuracy của file upload.
+
+```bash
+python -m unittest discover -s tests
+python streamlit_demo/check_ui.py
+python scripts/evaluate_rca_multihop.py --overwrite
+```
+
+Xem [chi tiết thuật toán và giới hạn](../docs/TV3_DASHBOARD_MULTIHOP.md).

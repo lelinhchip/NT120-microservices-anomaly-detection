@@ -1,13 +1,13 @@
 """Interactive NT120 detector and service ranking demo."""
 from hashlib import sha256
 from html import escape
-import json
 import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from engine import CASES, METHODS, K, T, Y, REF, V2_METHODS, sample, truth, parse, prepare, analyze
-from rca_compare import show_comparison
+from engine import CASES, METHODS, K, T, Y, REF, sample, truth, parse, prepare, analyze
+from graph_view import select_incident, show_dashboard, show_benchmark
+from src.localization.incidents import export_ranks, export_edges
 
 st.set_page_config(page_title="NT120 · Phân tích sự cố",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""
@@ -159,7 +159,7 @@ for col,phase,label in zip(cols[1:],['train','calibration','test'],['Train','Hi�
 st.caption('Số dòng theo từng phần. Một dòng tương ứng với một cạnh trong một cửa sổ thời gian.')
 with st.expander('Xem dữ liệu trước khi tính điểm'):
     st.dataframe(frame.drop(columns='window_start').head(200),hide_index=True,width='stretch')
-    st.caption('Hiển thị tối đa 200 dòng đầu. Mỗi lần phân tích coi toàn bộ phần kiểm tra là một sự cố.')
+    st.caption('Hiển thị tối đa 200 dòng đầu. Sau khi tính điểm, chọn từng incident hoặc toàn bộ test để đối chiếu.')
 clicked=st.button('Chạy cả 2 detector',type='primary',width='stretch')
 if st.session_state.get('run',(None,))[0]!=key:
     st.session_state.pop('run',None)
@@ -186,49 +186,21 @@ for col,n in zip(st.columns(2),METHODS):
         st.subheader(n)
         st.markdown(f"**{int(v['score'].is_anomaly.sum())} cảnh báo** trên {len(v['score'])} cửa sổ theo cạnh")
         st.caption('Ngưỡng phân vị 95% trên tập hiệu chỉnh · '+fmt(v['threshold']))
-st.subheader('Top 3 dịch vụ cần kiểm tra')
-detector=st.radio('Chọn kết quả',METHODS,index=1,horizontal=True,label_visibility='collapsed')
+detector=st.radio('Chọn detector cho RCA',METHODS,index=1,horizontal=True)
 d=outputs[detector]
-rank=d['graph']
-if rank.empty:
-    st.info('Không có cảnh báo từ detector này nên không xếp hạng dịch vụ.')
-else:
-    if d['edges'].s.nunique()==1:
-        st.warning('Mọi cạnh có cùng điểm sau chuẩn hóa. Các hạng đồng điểm chỉ được sắp theo tên dịch vụ.')
-    for col,method,title in zip(st.columns(2),['baseline','graph'],['Baseline · Điểm A','Đồ thị · Điểm R']):
-        with col:
-            st.markdown('**'+title+'**')
-            draw_rank(d[method])
-    st.caption('Điểm dùng để xếp thứ tự ưu tiên điều tra. Điểm cao không xác nhận dịch vụ là nguyên nhân. Nếu có ít hơn 3 ứng viên, chỉ hiện các dịch vụ hiện có.')
-    target=None
-    if demo and st.checkbox('Đối chiếu nhãn thật của ca mẫu',key='label_'+case):
-        target=truth(case)
-        hit=rank[rank.service_id==target]
-        place='ngoài danh sách' if hit.empty else 'hạng '+str(hit.iloc[0]['rank'])
-        st.info(f'Nhãn thật là {target} · {place} theo đồ thị.')
-    with st.expander('Giải thích từng bước tính A, U, P và R'):
-        service=st.selectbox('Dịch vụ cần giải thích',rank.service_id.tolist())
-        comp=d['components'].set_index('service_id')
-        row=comp.loc[service]
-        edges=d['edges']
-        incoming=edges[(edges.callee==service)&(edges.caller!=service)].copy()
-        incoming=incoming.loc[[p in d['topology'] for p in incoming[K].itertuples(index=False,name=None)]]
-        incoming['A(caller)']=incoming.caller.map(comp.A)
-        incoming['min(A, s)']=incoming[['A(caller)','s']].min(axis=1)
-        st.write('**1. Điểm cạnh** lấy điểm bất thường lớn nhất trên mỗi cạnh trong khoảng kiểm tra rồi chuẩn hóa min–max trên tất cả các cạnh. Nếu mọi điểm bằng nhau, s bằng 0.')
-        st.dataframe(edges[(edges.caller==service)|(edges.callee==service)],hide_index=True,width='stretch')
-        st.write(f'**2. A = {fmt(row.A)}** lấy s lớn nhất trong các cạnh đi vào. Chỉ khi không có cạnh vào mới lấy s lớn nhất trong các cạnh đi ra.')
-        st.write('**3. U** lấy giá trị lớn nhất ở cột cuối trong các caller khác chính dịch vụ đang xét. Nếu không có caller phù hợp, U bằng 0.')
-        if not incoming.empty:
-            st.dataframe(incoming[['caller','s','A(caller)','min(A, s)']],hide_index=True,width='stretch')
-        st.write(f'**U = {fmt(row.support)}**')
-        st.write(f'**4. P** = 0,5 × max({fmt(row.incoming)} − {fmt(row.outgoing)}, 0) + 0,5 × {fmt(row.support)} = **{fmt(row.P)}**')
-        st.write(f'**5. R** = 0,6 × {fmt(row.A)} + 0,4 × {fmt(row.P)} = **{fmt(.6*row.A+.4*row.P)}**')
-        st.caption('Tính với độ chính xác đầy đủ, hiển thị làm tròn 4 chữ số thập phân.')
-        st.dataframe(rank[['rank','service_id','score','A','P']],hide_index=True,width='stretch')
-    show_comparison({m:d[m] for m in ('baseline','graph',*V2_METHODS)},draw_rank,key='case_'+detector,true_service=target)
+target=None
+if demo and st.checkbox('Đối chiếu nhãn thật của ca mẫu',key='label_'+case):
+    target=truth(case)
+    st.caption(f'Nhãn nguyên nhân của ca RCAEval: {target}. Không khẳng định từng episode phát hiện riêng lẻ chính là sự cố được gán nhãn.')
+observed=frame.loc[frame.phase.eq('test')]
+rca_key=f"rca_{sig[:12]}_{step}_{detector}"
+result,episodes=select_incident(d['score'],observed,d['topology'],step*1000,
+    key=rca_key,origin=origin,threshold=d['threshold'],detector=detector)
+if result is not None:
+    show_dashboard(result,draw_rank,key=rca_key+'_'+result.incident_id+'_'+result.mode,true_service=target,threshold=d['threshold'])
+show_benchmark(key='rca_sample')
 st.divider()
-st.subheader('Cảnh báo trên từng lời gọi')
+st.subheader('Cảnh báo trên từng lời gọi · toàn bộ test')
 summary=pd.concat([outputs[m]['score'].groupby(K).is_anomaly.sum().rename(m) for m in METHODS],axis=1)
 summary=summary.loc[summary.sum(axis=1).sort_values(ascending=False).index]
 pairs=summary.index.tolist()
@@ -237,32 +209,20 @@ pair=st.selectbox('Cạnh cần xem',pairs,index=pairs.index(special) if special
                   format_func=lambda x:' → '.join(x))
 st.caption('Chấm cam là cửa sổ vượt ngưỡng. Đường đứt là ngưỡng riêng của từng detector.')
 draw_chart(pair,outputs,origin)
-with st.expander('Sơ đồ lời gọi và số cảnh báo'):
-    st.caption('Nhãn cạnh theo thứ tự Median/MAD và Isolation Forest. Hiển thị tối đa 25 cạnh, ưu tiên cạnh đang chọn và các cạnh có nhiều cảnh báo.')
-    subset=[pair]+[p for p in pairs if p!=pair][:24]
-    names=sorted({s for p in subset for s in p})
-    ids={s:'n'+str(i) for i,s in enumerate(names)}
-    dot=['digraph calls {','rankdir=LR;','node [shape=box,style="filled,rounded",color="#0c716a",fontcolor="white"];']
-    for s in names:
-        dot.append(f'{ids[s]} [label={json.dumps(s,ensure_ascii=False)}];')
-    for p in subset:
-        c='#d65d10' if p==pair else '#407784'
-        label=' / '.join(str(int(e)) for e in summary.loc[p].tolist())
-        dot.append(f'{ids[p[0]]} -> {ids[p[1]]} [label="{label}",color="{c}",fontcolor="{c}"];')
-    st.graphviz_chart('\n'.join(dot+['}']),width='stretch')
-    st.dataframe(summary.reset_index(),hide_index=True,width='stretch')
 with st.expander('Điểm và ngưỡng trên cạnh đang chọn'):
     score=outputs[METHODS[0]]['score']
     table=score.loc[(score.caller==pair[0])&(score.callee==pair[1]),[T,Y]].copy()
     table.insert(0,'Giây',(table[T]-origin)/1000)
     for n in METHODS:
         part=outputs[n]['score']
-        table=table.merge(part[(part.caller==pair[0])&(part.callee==pair[1])][[T,'anomaly_score','is_anomaly']].rename(columns={'anomaly_score':n,'is_anomaly':'Cảnh báo '+n}),on=T)
+        table=table.merge(part[(part.caller==pair[0])&(part.callee==pair[1])][[T,'anomaly_score','is_anomaly']].rename(columns={'anomaly_score':n,'is_anomaly':'Cảnh báo '+n}),on=T,how='outer')
     st.dataframe(table.drop(columns=T),hide_index=True,width='stretch')
 st.subheader('Xuất kết quả')
 a,b=st.columns(2)
 all_scores=pd.concat([r['score'][K+[T,Y,'anomaly_score','is_anomaly']].assign(detector=m,threshold=r['threshold']) for m,r in outputs.items()])
-all_ranks=pd.concat([r[method].astype({'P':'float64'}).assign(detector=m) for m,r in outputs.items() for method in ('baseline','graph',*V2_METHODS)])
 a.download_button('Tải điểm của cả hai detector',csv_bytes(all_scores),'detector_scores.csv','text/csv',width='stretch')
-b.download_button('Tải bảng xếp hạng',csv_bytes(all_ranks),'service_ranking.csv','text/csv',width='stretch')
+if result is not None:
+    b.download_button('Tải ranking khoảng đang chọn',csv_bytes(export_ranks(result,detector,d['threshold'])),'service_ranking.csv','text/csv',width='stretch')
+    a.download_button('Tải danh sách incident detector đang chọn',csv_bytes(episodes.assign(detector=detector,threshold=d['threshold'],window_ms=step*1000)),'detected_incidents.csv','text/csv',width='stretch')
+    b.download_button('Tải bằng chứng cạnh khoảng đang chọn',csv_bytes(export_edges(result,detector,d['threshold'])),'incident_edges.csv','text/csv',width='stretch')
 st.caption('Median/MAD dùng tối đa 30 cửa sổ trước đó. Isolation Forest dùng 100 cây trên từng cạnh và chỉ giữ điểm khi độ trễ cao hơn trung vị train. Cả hai dùng điều kiện điểm > ngưỡng.')

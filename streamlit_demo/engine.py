@@ -137,6 +137,8 @@ def prepare(frame,history=None,pct=20,byphase=False):
     return frame
 
 def analyze(frame,eps=0.001,window_ms=5000):
+    require(isinstance(window_ms,int) and window_ms>0, 'Độ dài cửa sổ phải dương.')
+    require(frame[T].mod(window_ms).eq(0).all(), 'Mốc dữ liệu không cùng lưới thời gian. Chọn đúng độ dài cửa sổ.')
     counts=frame.groupby(K+['phase']).size().unstack(fill_value=0).reindex(columns=PHASES,fill_value=0)
     counts['eligible']=(counts.train>=60)&(counts.calibration>=20)
     eligible=counts[counts.eligible].index

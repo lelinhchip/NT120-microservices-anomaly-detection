@@ -32,8 +32,13 @@ V2_METHODS = ("v2_temporal", "v2_coverage", "v2_combined")
 COVERAGE_KEYS = ("n_observed_rows", "n_scored_rows", "n_observed_windows", "n_scored_windows")
 
 
-def create_ranker(window_ms, include_v2):
+def create_ranker(window_ms, include_v2, include_multihop=False):
     """V2 is optional and shares the exact V1 first-alert input."""
+    if include_multihop:
+        from src.localization.multihop import ALL_METHODS, rank_all
+        def ranker(scores, episodes, topology, alpha=0.6):
+            return rank_all(scores,episodes,topology,alpha=alpha,window_ms=window_ms)
+        return ranker, ALL_METHODS
     if not include_v2:
         return rank_incidents, V1_METHODS
     from src.localization.ranking_v2 import rank_incidents_v2
@@ -68,7 +73,7 @@ def _tag(frame, **tags):
     return frame.assign(**tags)
 
 
-def replay_rcaeval(root, splits, include_v2=False, alpha=None):
+def replay_rcaeval(root, splits, include_v2=False, alpha=None, include_multihop=False):
     """Fault-only archive replay, never report unmatched episodes as FP."""
     from src.localization.rcaeval_artifacts import DETECTORS, load_cases
 
@@ -81,7 +86,7 @@ def replay_rcaeval(root, splits, include_v2=False, alpha=None):
         config = cases[0].config
         window_ms = config["window_ms"]
         use_alpha = config["alpha"] if alpha is None else alpha
-        ranker, methods = create_ranker(window_ms, include_v2)
+        ranker, methods = create_ranker(window_ms, include_v2, include_multihop)
         inputs.append({
             "split": split,
             "archive_sha256": cases[0].archive_sha256,
@@ -129,7 +134,7 @@ def replay_rcaeval(root, splits, include_v2=False, alpha=None):
             parts["coverage"].append(coverage)
     metadata = {
         "mode": "rcaeval_post_calibration_fault_only_replay",
-        "inputs": inputs, "include_v2": include_v2,
+        "inputs": inputs, "include_v2": include_v2 or include_multihop, "include_multihop": include_multihop,
         "ranking_time": "first_alert_window_close",
         "episode_matching": "one_to_one_first_alert_time",
         "complete_truth": False,
@@ -169,7 +174,7 @@ def evaluate_stream(args):
             raise ValueError(f"Input tables disagree on {column}")
     topology = set(graph[["caller", "callee"]].itertuples(index=False, name=None))
     alpha = 0.6 if args.alpha is None else args.alpha
-    ranker, methods = create_ranker(args.window_ms, args.include_v2)
+    ranker, methods = create_ranker(args.window_ms, args.include_v2, args.include_multihop)
     result = evaluate_end_to_end(
         scores, truth, topology,
         window_ms=args.window_ms, alpha=alpha, ranker=ranker, methods=methods,
@@ -180,7 +185,7 @@ def evaluate_stream(args):
         "complete_truth": args.label_coverage == "complete",
         "ranking_time": "first_alert_window_close",
         "episode_matching": "one_to_one_first_alert_time",
-        "window_ms": args.window_ms, "alpha": alpha, "include_v2": args.include_v2,
+        "window_ms": args.window_ms, "alpha": alpha, "include_v2": args.include_v2 or args.include_multihop, "include_multihop": args.include_multihop,
         "input_sha256": {name: _file_hash(path) for name, path in [
             ("scores", args.scores), ("truth", args.truth), ("graph", args.graph)]},
         "assumptions": [
@@ -213,6 +218,7 @@ def main(argv=None):
     parser.add_argument("--alpha", type=float, help="Frozen graph weight; default 0.6 or archive configuration")
     parser.add_argument("--splits", nargs="+", choices=["validation", "test"], default=["validation", "test"])
     parser.add_argument("--include-v2", action="store_true", help="Also run V2 variants on the same first alert window")
+    parser.add_argument("--include-multihop", action="store_true", help="Compare V1, V2 and fixed Multi-hop on the first alert")
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
@@ -244,7 +250,7 @@ def main(argv=None):
             ]
             if any(path.resolve() in archive_inputs for path in outputs):
                 raise ValueError("Output paths cannot overwrite archive inputs")
-            tables, metadata = replay_rcaeval(args.rcaeval_root, args.splits, args.include_v2, args.alpha)
+            tables, metadata = replay_rcaeval(args.rcaeval_root, args.splits, args.include_v2, args.alpha, args.include_multihop)
         else:
             if args.truth is None or args.graph is None or args.label_coverage is None:
                 raise ValueError("--scores requires --truth, --graph and --label-coverage")

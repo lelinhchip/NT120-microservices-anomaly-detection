@@ -9,6 +9,14 @@ TV3 đã tích hợp dữ liệu Alibaba của TV2, chạy Median/MAD và Isolat
 
 Giữ nguyên RCA V1 và mô hình detector TV2. Bổ sung phân tích lỗi, ablation alpha/thành phần graph, ba biến thể RCA V2 (temporal, coverage, kết hợp), đánh giá end-to-end và so sánh V1/V2 trong demo. Xem [thiết kế và phân công](docs/TV3_DEVELOPMENT_PLAN.md) và [kết quả, lệnh chạy và giới hạn](docs/TV3_V2_RESULTS.md). V2 là phương pháp thử nghiệm: kết quả từ RCAEval test đã xem chỉ mang tính mô tả; Alibaba chưa có nhãn root-cause độc lập. Không coi điểm xếp hạng là xác suất.
 
+## RCA Dashboard + Multi-hop — Phần mở rộng TV3
+
+- Tự tách các chuỗi cửa sổ cảnh báo liên tiếp của từng detector; chọn incident hồi cứu hoặc dự đoán tại cửa sổ cảnh báo đầu tiên.
+- Graph dùng topology train-only và dữ liệu khoảng được chọn, làm nổi Top-3, trạng thái từng cạnh, độ phủ và đường Multi-hop.
+- Explainable RCA hiển thị điểm A/P, đóng góp vào R, cảnh báo vào/ra, bằng chứng cạnh; giữ V1 mặc định, V2/Multi-hop để so sánh.
+- [Notebook 09](notebooks/09_multihop_rca.ipynb), [thiết kế, đánh giá và cách chạy](docs/TV3_DASHBOARD_MULTIHOP.md).
+- Xuất ranking, incident và bằng chứng cạnh với khoảng thời gian cụ thể. Không huấn luyện thêm detector để sử dụng Multi-hop.
+
 ## Chạy demo Streamlit
 
 Nhánh `feature/root-cause-localization` đã có mô hình Isolation Forest cho 165 cạnh của ba ứng dụng Alibaba, mẫu test 180 giây và ba ca RCAEval. Demo chạy trên CPU. Lần đầu, mở PowerShell tại thư mục gốc repo trên Windows với Python 3.10.
@@ -21,7 +29,7 @@ py -3.10 -m venv streamlit_demo\.venv
 
 Những lần sau chỉ cần mở `streamlit_demo\RUN.cmd`. Trên Minato có thể dùng ngay môi trường đã cài sẵn. Nếu trình duyệt chưa tự mở, truy cập [Streamlit trên máy đang chạy](http://127.0.0.1:8512/).
 
-1. **Alibaba** — Chọn **Alibaba · Mô hình đã lưu** → **Mẫu test 180 giây** → **Nạp mô hình và chấm điểm** — Với `S_119467097`, kiểm tra 67 dòng, 9 cảnh báo và Top-1 chuyển từ `MS_72770` sang `MS_37691` khi dùng đồ thị. Mẫu này chưa có nhãn nguyên nhân độc lập.
+1. **Alibaba** — Chọn **Alibaba · Mô hình đã lưu** → **Mẫu test 180 giây** → **Nạp mô hình và chấm điểm** — Với `S_119467097`, kiểm tra 67 dòng, 9 cảnh báo; chọn **Toàn bộ test · đối chiếu cũ** để tái lập Top-1 chuyển từ `MS_72770` sang `MS_37691` khi dùng đồ thị. Mẫu này chưa có nhãn nguyên nhân độc lập.
 2. **Thử tải tệp** — Trong cùng chế độ, chọn **Tải dữ liệu Alibaba mới** và đưa [Alibaba_IF_180s.csv](streamlit_demo/examples/Alibaba_IF_180s.csv) vào. Tệp chỉ chứa dữ liệu đầu vào của cùng khoảng test. Kết quả phải trùng bước 1.
 3. **RCAEval** — Chọn **Dữ liệu mẫu** → `RCA_0006`. Xem 24 cảnh báo Median/MAD và 38 cảnh báo Isolation Forest, rồi bật đối chiếu nhãn thật. Ứng dụng huấn luyện riêng theo dữ liệu trước sự cố của ca này.
 
