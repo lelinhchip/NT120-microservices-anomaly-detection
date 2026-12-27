@@ -25,6 +25,10 @@ def main():
                     r=ranks[(ranks.detector==det)&(ranks.method==m)].sort_values('rank')
                     assert list(r.service_id)==list(d[m].service_id)
                     assert np.allclose(r.score,d[m].score,atol=1e-8,rtol=0)
+                for m in V2_METHODS:
+                    assert set(d[m].service_id)==set(d['graph'].service_id)
+                    assert d[m].score.between(0,1).all()
+                    assert d[m].incoming_coverage.between(0,1).all()
                 print(case,det,len(checked),d['score'].is_anomaly.sum(),d['graph'].service_id.head(3).tolist())
         if case=='RCA_0006':
             csv=a.to_csv(index=False).encode()
@@ -42,7 +46,7 @@ def main():
     toy=pd.DataFrame(dict(caller='Shop',callee='Bank',timestamp_ms=np.arange(150)*5000,latency_ms=20))
     fresh=parse(toy.to_csv(index=False).encode(),'new.csv')
     o,_=analyze(prepare(fresh))
-    assert all(v['graph'].empty for v in o.values())
+    assert all(v[m].empty for v in o.values() for m in ('graph', *V2_METHODS))
     fresh.loc[fresh.index[-5:],Y]=500
     unseen=fresh.tail(5).assign(callee='Other')
     o,h=analyze(prepare(pd.concat([fresh,unseen])))

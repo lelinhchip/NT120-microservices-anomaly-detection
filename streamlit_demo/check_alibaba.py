@@ -1,6 +1,7 @@
 """Check persisted models in a new process, blocking training throughout."""
 from unittest.mock import patch
 from alibaba_if import *
+from engine import compare_v2, V2_METHODS
 
 with patch.object(IsolationForest,'fit',side_effect=AssertionError('unexpected training')):
     meta = metadata()
@@ -39,5 +40,11 @@ with patch.object(IsolationForest,'fit',side_effect=AssertionError('unexpected t
         print(method,r[['rank','service_id','score']].head(3).to_string(index=False))
         wanted=['MS_72770','MS_13141','MS_37691'] if method=='baseline' else ['MS_37691','MS_72770','MS_28758']
         assert list(r.service_id.head(3))==wanted
+    v2=compare_v2(d,set(b['topology'][FOCUS]),60000,interval=(START,END))
+    assert set(v2)==set(V2_METHODS)
+    for method,r in v2.items():
+        assert set(r.service_id)==set(ranks['graph'].service_id)
+        assert r.score.between(0,1).all()
+        print(method,r[['rank','service_id','score']].head(3).to_string(index=False))
     assert score(b,demo.assign(caller='new-'+demo.caller)).is_anomaly.isna().all()
     print('PASS: no fit, sample alerts, rankings, unknown edges')

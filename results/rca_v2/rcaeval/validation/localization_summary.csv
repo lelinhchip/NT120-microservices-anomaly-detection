@@ -1,0 +1,11 @@
+split,detector,method,n_cases,Top1,Top3,MRR,candidate_coverage,mean_candidates,n_unranked,n_incomplete_horizon
+validation,median_mad,baseline,10,0.2,0.4,0.40428571428571425,1.0,7.0,0,0
+validation,median_mad,graph,10,0.3,0.4,0.4685714285714285,1.0,7.0,0,0
+validation,median_mad,v2_temporal,10,0.4,0.4,0.5102380952380953,1.0,7.0,0,0
+validation,median_mad,v2_coverage,10,0.3,0.4,0.4652380952380952,1.0,7.0,0,0
+validation,median_mad,v2_combined,10,0.4,0.4,0.5102380952380953,1.0,7.0,0,0
+validation,isolation_forest,baseline,10,0.2,0.3,0.38261904761904764,1.0,7.0,0,0
+validation,isolation_forest,graph,10,0.2,0.4,0.41,1.0,7.0,0,0
+validation,isolation_forest,v2_temporal,10,0.4,0.5,0.5483333333333333,1.0,7.0,0,0
+validation,isolation_forest,v2_coverage,10,0.2,0.4,0.41,1.0,7.0,0,0
+validation,isolation_forest,v2_combined,10,0.4,0.5,0.5483333333333333,1.0,7.0,0,0

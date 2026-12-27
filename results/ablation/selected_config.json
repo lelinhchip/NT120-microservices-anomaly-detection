@@ -1,0 +1,27 @@
+{
+  "protocol": "v1-known-interval-ablation",
+  "selection_split": "validation",
+  "alpha_grid": [
+    0.0,
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "selected_alpha_by_detector": {
+    "median_mad": 0.0,
+    "isolation_forest": 0.8
+  },
+  "selection_rule": [
+    "maximize MRR",
+    "maximize Top3",
+    "maximize Top1",
+    "minimize absolute difference to V1 alpha",
+    "prefer larger alpha"
+  ],
+  "frozen_v1_alpha": 0.6,
+  "validation_archive_sha256": "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84",
+  "test_is_previously_observed": true,
+  "note": "Config selected exclusively on validation. Archived test results are descriptive and not independent confirmation."
+}

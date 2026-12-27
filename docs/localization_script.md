@@ -110,3 +110,7 @@ hoặc chạy lại thí nghiệm chèn lỗi. Muốn chạy thêm các test det
 python -m pip install pytest
 python -m pytest tests -q
 ```
+
+### Tùy chọn V2
+
+Thêm `--include-v2` vào lệnh xếp hạng khi cần so sánh năm phương pháp (`baseline`, `graph`, `v2_temporal`, `v2_coverage`, `v2_combined`). Các file output và cột lõi của V1 giữ nguyên, các hàng V2 bổ sung cột giải thích/độ phủ. Nếu cung cấp `--episodes`, cả start/end phải căn theo `--window-ms`; mặc định phát hiện episode từ alert đã căn lưới. Không thêm cờ thì vẫn chỉ chạy hai phương pháp gốc. Tham số alpha mặc định .6, trọng số temporal mặc định 0.5/0.25/0.25; không hiệu chỉnh theo test. Xem [thiết kế V2](TV3_DEVELOPMENT_PLAN.md).

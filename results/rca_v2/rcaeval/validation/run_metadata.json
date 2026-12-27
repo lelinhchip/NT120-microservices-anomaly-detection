@@ -1,0 +1,30 @@
+{
+  "dataset": "RCAEval RE2-OB",
+  "split": "validation",
+  "protocol": "fixed-v2 known-interval localization on saved RCAEval detector outputs",
+  "alpha": 0.6,
+  "temporal_weights": [
+    0.5,
+    0.25,
+    0.25
+  ],
+  "methods": [
+    "baseline",
+    "graph",
+    "v2_temporal",
+    "v2_coverage",
+    "v2_combined"
+  ],
+  "parameter_selection": "heuristic fixed defaults; no test-based selection",
+  "test_already_seen": true,
+  "claim": "descriptive comparison only; not an independent test of new ranking method",
+  "ground_truth_available": true,
+  "known_incident_interval": true,
+  "n_cases": 10,
+  "window_ms": 5000,
+  "archive_sha256": [
+    "a6f5188169b84f2425c3be14ed10f694ad71a33fb442168528c8b18ee4448b84"
+  ],
+  "insufficient_horizon": "no ranking; counted as zero hits/RR",
+  "ranking_source_sha256": "a0b418948a325add7db7104e32d221bbc55a05b3976d9c779e44a894a383ddf2"
+}

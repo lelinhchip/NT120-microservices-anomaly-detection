@@ -3,7 +3,8 @@ import time
 import streamlit as st
 import pandas as pd
 from hashlib import sha256
-from engine import parse, require, T, Y, K
+from engine import parse, require, T, Y, K, compare_v2
+from rca_compare import show_comparison
 import alibaba_if as ai
 
 def show(draw_rank, csv_bytes):
@@ -65,6 +66,11 @@ def show(draw_rank, csv_bytes):
             bundle=ai.load_bundle(meta)
             scored=ai.score(bundle,data)
             ranks=ai.ranking(bundle,scored)
+            if ranks:
+                ranks.update(compare_v2(scored.dropna(subset=['anomaly_score']),
+                                        set(bundle['topology'][data.service.iloc[0]]),
+                                        int(meta['window_ms']),incident_id='alibaba',
+                                        interval=(int(data[T].min()),int(data[T].max())+int(meta['window_ms']))))
             del bundle
             st.session_state.ali_result=(key,scored,ranks,time.perf_counter()-start)
     if 'ali_result' not in st.session_state:
@@ -85,6 +91,7 @@ def show(draw_rank, csv_bytes):
         st.caption('Graph kết hợp 60% điểm cục bộ và 40% hỗ trợ từ đồ thị. Alibaba chưa có nhãn độc lập để xác nhận nguyên nhân.')
         with st.expander('Giải thích thứ hạng'):
             st.dataframe(ranks['graph'],hide_index=True,width='stretch')
+        show_comparison(ranks,draw_rank,key='alibaba_v2')
     else:
         st.info('Không có cảnh báo vượt ngưỡng để xếp hạng.')
     with st.expander('Xem điểm và cảnh báo theo cạnh'):

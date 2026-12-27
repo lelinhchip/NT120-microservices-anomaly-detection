@@ -5,6 +5,10 @@
 ## Trạng thái
 TV3 đã tích hợp dữ liệu Alibaba của TV2, chạy Median/MAD và Isolation Forest cho ba ứng dụng trên validation/test, so sánh baseline và heuristic có graph, và xuất demo latency/graph. Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập. Đã bổ sung thí nghiệm RCAEval có nhãn: 10 case validation và 20 case test, báo cáo Top-1/Top-3/MRR riêng; không gán độ chính xác này cho Alibaba.
 
+## RCA V2 — Phần mở rộng của TV3
+
+Giữ nguyên RCA V1 và mô hình detector TV2. Bổ sung phân tích lỗi, ablation alpha/thành phần graph, ba biến thể RCA V2 (temporal, coverage, kết hợp), đánh giá end-to-end và so sánh V1/V2 trong demo. Xem [thiết kế và phân công](docs/TV3_DEVELOPMENT_PLAN.md) và [kết quả, lệnh chạy và giới hạn](docs/TV3_V2_RESULTS.md). V2 là phương pháp thử nghiệm: kết quả từ RCAEval test đã xem chỉ mang tính mô tả; Alibaba chưa có nhãn root-cause độc lập. Không coi điểm xếp hạng là xác suất.
+
 ## Chạy demo Streamlit
 
 Nhánh `feature/root-cause-localization` đã có mô hình Isolation Forest cho 165 cạnh của ba ứng dụng Alibaba, mẫu test 180 giây và ba ca RCAEval. Demo chạy trên CPU. Lần đầu, mở PowerShell tại thư mục gốc repo trên Windows với Python 3.10.

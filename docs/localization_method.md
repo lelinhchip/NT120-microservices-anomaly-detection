@@ -54,3 +54,7 @@ Dữ liệu Alibaba chưa có nhãn nguyên nhân độc lập nên không báo 
 Xem [notebook RCAEval](../notebooks/04_rcaeval_localization_evaluation.ipynb), [hướng dẫn tái lập và kết quả gốc](../results/rcaeval/README.md), [báo cáo có nhãn](RCAEval_RESULTS.md). Giao thức RCAEval dùng cửa sổ 5 giây và có khác biệt với pipeline Alibaba ở trên; chỉ số được báo cáo riêng.
 
 Kết quả `results/tv3/` cũ là dữ liệu giả lập v1 và được giữ làm lịch sử.
+
+## Bổ sung RCA V2 (thí nghiệm, không thay thế V1)
+
+Các thuật toán V1 và kết quả trên vẫn giữ nguyên; xem [kế hoạch/thiết kế V2](TV3_DEVELOPMENT_PLAN.md) và [kết quả V2](TV3_V2_RESULTS.md). So sánh theo cùng detector, interval và candidate universe: temporal persistence (V2a), coverage-aware graph (V2b), kết hợp (V2c). Khi dùng script hiện có, thêm `--include-v2` để xuất cả năm phương pháp, không thêm cờ thì hành vi V1 không đổi. Các interval cung cấp thủ công phải có biên căn theo `--window-ms` để V1/V2 dùng cùng các cửa sổ. Độ phủ phản ánh mức quan sát, không phải xác suất đúng.

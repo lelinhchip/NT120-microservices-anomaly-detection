@@ -6,7 +6,8 @@ import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from engine import CASES, METHODS, K, T, Y, REF, sample, truth, parse, prepare, analyze
+from engine import CASES, METHODS, K, T, Y, REF, V2_METHODS, sample, truth, parse, prepare, analyze
+from rca_compare import show_comparison
 
 st.set_page_config(page_title="NT120 · Phân tích sự cố",layout="wide",initial_sidebar_state="expanded")
 st.markdown("""
@@ -94,6 +95,7 @@ with st.sidebar:
     origin=None
     pct=20
     eps=.001
+    step=5
     byphase=True
     if demo:
         case=st.selectbox('Ca RCAEval',CASES)
@@ -106,7 +108,7 @@ with st.sidebar:
         separate=st.checkbox('Dùng tệp lịch sử riêng')
         upload=st.file_uploader('Dữ liệu mới' if separate else 'Dữ liệu phân tích',type=['csv','parquet'],key='current')
         hist=st.file_uploader('Lịch sử bình thường',type=['csv','parquet'],key='past') if separate else None
-        step=st.selectbox('Cửa sổ cho lời gọi thô (giây)',[5,10,30,60],help='Không gộp lại dữ liệu đã chia cửa sổ.')
+        step=st.selectbox('Độ dài cửa sổ (giây)',[5,10,30,60],help='Chọn đúng độ dài của dữ liệu đã chia cửa sổ; với lời gọi thô, cửa sổ này dùng để gộp.')
         if st.checkbox('Dùng sàn MAD bằng 1',help='Dành cho đơn vị gốc Alibaba. Mặc định dùng 0,001 cho ms.'):
             eps=1.
         if upload and (not separate or hist):
@@ -149,7 +151,7 @@ try:
 except Exception as e: show_error(e)
 if origin is None: origin=int(frame.loc[frame.phase=='test',T].min())
 sig=sha256(pd.util.hash_pandas_object(frame,index=False).values.tobytes()).hexdigest()
-key=(sig,eps,case)
+key=(sig,eps,case,step)
 cols=st.columns(4)
 cols[0].metric('Cạnh gọi',len(frame[K].drop_duplicates()))
 for col,phase,label in zip(cols[1:],['train','calibration','test'],['Train','Hiệu chỉnh','Kiểm tra']):
@@ -165,7 +167,7 @@ if clicked or (demo and 'run' not in st.session_state):
     st.session_state.pop('run',None)
     try:
         with st.spinner('Đang tính Median/MAD, huấn luyện Isolation Forest và xếp hạng dịch vụ…'):
-            outputs,counts=analyze(frame,eps)
+            outputs,counts=analyze(frame,eps,window_ms=step*1000)
             st.session_state.run=(key,outputs,counts)
     except Exception as e: show_error(e)
 if 'run' not in st.session_state:
@@ -198,6 +200,7 @@ else:
             st.markdown('**'+title+'**')
             draw_rank(d[method])
     st.caption('Điểm dùng để xếp thứ tự ưu tiên điều tra. Điểm cao không xác nhận dịch vụ là nguyên nhân. Nếu có ít hơn 3 ứng viên, chỉ hiện các dịch vụ hiện có.')
+    target=None
     if demo and st.checkbox('Đối chiếu nhãn thật của ca mẫu',key='label_'+case):
         target=truth(case)
         hit=rank[rank.service_id==target]
@@ -209,6 +212,7 @@ else:
         row=comp.loc[service]
         edges=d['edges']
         incoming=edges[(edges.callee==service)&(edges.caller!=service)].copy()
+        incoming=incoming.loc[[p in d['topology'] for p in incoming[K].itertuples(index=False,name=None)]]
         incoming['A(caller)']=incoming.caller.map(comp.A)
         incoming['min(A, s)']=incoming[['A(caller)','s']].min(axis=1)
         st.write('**1. Điểm cạnh** lấy điểm bất thường lớn nhất trên mỗi cạnh trong khoảng kiểm tra rồi chuẩn hóa min–max trên tất cả các cạnh. Nếu mọi điểm bằng nhau, s bằng 0.')
@@ -222,6 +226,7 @@ else:
         st.write(f'**5. R** = 0,6 × {fmt(row.A)} + 0,4 × {fmt(row.P)} = **{fmt(.6*row.A+.4*row.P)}**')
         st.caption('Tính với độ chính xác đầy đủ, hiển thị làm tròn 4 chữ số thập phân.')
         st.dataframe(rank[['rank','service_id','score','A','P']],hide_index=True,width='stretch')
+    show_comparison({m:d[m] for m in ('baseline','graph',*V2_METHODS)},draw_rank,key='case_'+detector,true_service=target)
 st.divider()
 st.subheader('Cảnh báo trên từng lời gọi')
 summary=pd.concat([outputs[m]['score'].groupby(K).is_anomaly.sum().rename(m) for m in METHODS],axis=1)
@@ -257,7 +262,7 @@ with st.expander('Điểm và ngưỡng trên cạnh đang chọn'):
 st.subheader('Xuất kết quả')
 a,b=st.columns(2)
 all_scores=pd.concat([r['score'][K+[T,Y,'anomaly_score','is_anomaly']].assign(detector=m,threshold=r['threshold']) for m,r in outputs.items()])
-all_ranks=pd.concat([r[method].astype({'P':'float64'}).assign(detector=m) for m,r in outputs.items() for method in ['baseline','graph']])
+all_ranks=pd.concat([r[method].astype({'P':'float64'}).assign(detector=m) for m,r in outputs.items() for method in ('baseline','graph',*V2_METHODS)])
 a.download_button('Tải điểm của cả hai detector',csv_bytes(all_scores),'detector_scores.csv','text/csv',width='stretch')
 b.download_button('Tải bảng xếp hạng',csv_bytes(all_ranks),'service_ranking.csv','text/csv',width='stretch')
 st.caption('Median/MAD dùng tối đa 30 cửa sổ trước đó. Isolation Forest dùng 100 cây trên từng cạnh và chỉ giữ điểm khi độ trễ cao hơn trung vị train. Cả hai dùng điều kiện điểm > ngưỡng.')

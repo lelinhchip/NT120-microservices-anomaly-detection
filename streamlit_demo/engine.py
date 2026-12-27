@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 from src.detection.median_mad import detect_median_mad
 from src.detection.isolation_forest import detect_isolation_forest
 from src.localization.ranking import edge_evidence, graph_components, rank_candidates
+from src.localization.ranking_v2 import rank_incidents_v2
 
 K = ['caller','callee']
 T = 'window_start_ms'
@@ -20,6 +21,28 @@ REF = ROOT/'results'/'rcaeval'/'test'/'RCAEval_TV3_TEST_ba5485c17301.zip'
 CASES = ('RCA_0006','RCA_0012','RCA_0005')
 METHODS = ['Median/MAD','Isolation Forest']
 PHASES = ['train','calibration','test']
+V2_METHODS = ('v2_temporal', 'v2_coverage', 'v2_combined')
+
+
+def compare_v2(scores, topology, window_ms, incident_id='session', *, interval=None):
+    """Compare V2 variants for the same interval, detector and reference graph.
+
+    The supplied bounds come from the input/test selection, not a root label.
+    Missing scores are not imputed as zero. V1 still uses its original pipeline.
+    """
+    require(isinstance(window_ms, int) and window_ms > 0, 'Cửa sổ phải là số nguyên ms dương.')
+    if scores.empty:
+        return {method: pd.DataFrame() for method in V2_METHODS}
+    part = scores.copy()
+    part['window_start'] = part[T].astype('int64')
+    # Reject mixed grids rather than silently treating a 60s series as 5s.
+    require(part.window_start.mod(window_ms).eq(0).all(),
+            'Mốc dữ liệu không cùng lưới thời gian. Chọn đúng độ dài cửa sổ.')
+    start, end = interval if interval is not None else (int(part[T].min()), int(part[T].max()) + window_ms)
+    episodes = pd.DataFrame([(incident_id, start, end)], columns=['incident_id', 'start_time', 'end_time'])
+    ranking = rank_incidents_v2(part, episodes, topology, alpha=.6, window_ms=window_ms, methods=V2_METHODS)
+    return {m: ranking.loc[ranking.method.eq(m)].reset_index(drop=True) for m in V2_METHODS}
+
 
 def require(ok, msg):
     if not ok:
@@ -113,7 +136,7 @@ def prepare(frame,history=None,pct=20,byphase=False):
     frame['window_start']=pd.to_datetime(frame[T],unit='ms',utc=True)
     return frame
 
-def analyze(frame,eps=0.001):
+def analyze(frame,eps=0.001,window_ms=5000):
     counts=frame.groupby(K+['phase']).size().unstack(fill_value=0).reindex(columns=PHASES,fill_value=0)
     counts['eligible']=(counts.train>=60)&(counts.calibration>=20)
     eligible=counts[counts.eligible].index
@@ -140,5 +163,8 @@ def analyze(frame,eps=0.001):
         edges=edge_evidence(part)
         comp,g=graph_components(edges,topology)
         ranks={method:rank_candidates(comp,'session',method,alpha=.6) for method in ('baseline','graph')}
-        outputs[name]=dict(score=part,threshold=threshold,edges=edges,components=comp,**ranks)
+        test = frame.loc[frame.phase.eq('test'), T]
+        interval = (int(test.min()), int(test.max()) + window_ms)
+        v2 = compare_v2(part, topology, window_ms, interval=interval)
+        outputs[name]=dict(score=part,threshold=threshold,edges=edges,components=comp,topology=topology,**ranks,**v2)
     return outputs,counts.reset_index()

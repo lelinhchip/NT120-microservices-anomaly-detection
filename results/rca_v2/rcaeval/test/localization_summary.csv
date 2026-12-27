@@ -1,0 +1,11 @@
+split,detector,method,n_cases,Top1,Top3,MRR,candidate_coverage,mean_candidates,n_unranked,n_incomplete_horizon
+test,median_mad,baseline,20,0.25,0.55,0.4616666666666666,0.95,6.65,1,1
+test,median_mad,graph,20,0.4,0.55,0.545,0.95,6.65,1,1
+test,median_mad,v2_temporal,20,0.45,0.5,0.5604761904761905,0.95,6.65,1,1
+test,median_mad,v2_coverage,20,0.4,0.55,0.545,0.95,6.65,1,1
+test,median_mad,v2_combined,20,0.45,0.5,0.5604761904761905,0.95,6.65,1,1
+test,isolation_forest,baseline,20,0.25,0.4,0.43583333333333335,0.95,6.65,1,1
+test,isolation_forest,graph,20,0.35,0.55,0.505,0.95,6.65,1,1
+test,isolation_forest,v2_temporal,20,0.45,0.5,0.5563095238095238,0.95,6.65,1,1
+test,isolation_forest,v2_coverage,20,0.35,0.55,0.5108333333333334,0.95,6.65,1,1
+test,isolation_forest,v2_combined,20,0.45,0.5,0.5566666666666666,0.95,6.65,1,1

@@ -133,6 +133,7 @@ def main(argv=None):
     parser.add_argument("--episodes", type=Path, help="Optional incident_id/start_time/end_time table in ms")
     parser.add_argument("--window-ms", type=int, default=60_000)
     parser.add_argument("--alpha", type=float, default=0.6)
+    parser.add_argument("--include-v2", action="store_true", help="Add temporal, coverage and combined RCA variants; preserve V1 baseline/graph")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -152,6 +153,15 @@ def main(argv=None):
         episodes = (prepare_episodes(read_table(args.episodes)) if args.episodes
                     else detected_episodes(scores, window_ms=args.window_ms))
         ranks = rank_incidents(scores, episodes, topology, alpha=args.alpha)
+        if args.include_v2:
+            from .ranking_v2 import rank_incidents_v2
+            # Comparison must see exactly the same scored windows. V2 includes
+            # only fully contained windows; V1 historically checks just starts.
+            if not episodes[["start_time", "end_time"]].mod(args.window_ms).eq(0).all().all():
+                raise ValueError("With --include-v2, episode bounds must align with --window-ms for a fair V1/V2 comparison")
+            extra = rank_incidents_v2(scores, episodes, topology, alpha=args.alpha, window_ms=args.window_ms)
+            ranks = pd.concat([ranks, extra], ignore_index=True)
+
         outputs = [args.output_dir / name for name in [
             "root_cause_ranking.csv", "root_cause_top3.csv", "ranking_intervals.csv", "run_metadata.json"
         ]]
@@ -168,6 +178,8 @@ def main(argv=None):
             "ranking_source_commit": "5849a7adeae3c5993f70d12e88fe6678338ac3fc",
             "app_scope": app, "detector": detector, "split": split,
             "alpha": args.alpha, "window_ms": args.window_ms,
+            "include_v2": args.include_v2,
+            "v2_temporal_weights": [0.5, 0.25, 0.25] if args.include_v2 else None,
             "score_rows": len(scores), "intervals": len(episodes),
             "ranked_intervals": int(ranks.incident_id.nunique()),
             "interval_source": "provided" if args.episodes else "detected",

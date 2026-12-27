@@ -1,0 +1,16 @@
+split,detector,method,rank_change,cases
+validation,isolation_forest,v2_combined,improved,3
+validation,isolation_forest,v2_combined,unchanged,6
+validation,isolation_forest,v2_combined,worse,1
+validation,isolation_forest,v2_coverage,unchanged,10
+validation,isolation_forest,v2_temporal,improved,3
+validation,isolation_forest,v2_temporal,unchanged,6
+validation,isolation_forest,v2_temporal,worse,1
+validation,median_mad,v2_combined,improved,2
+validation,median_mad,v2_combined,unchanged,7
+validation,median_mad,v2_combined,worse,1
+validation,median_mad,v2_coverage,unchanged,9
+validation,median_mad,v2_coverage,worse,1
+validation,median_mad,v2_temporal,improved,2
+validation,median_mad,v2_temporal,unchanged,7
+validation,median_mad,v2_temporal,worse,1

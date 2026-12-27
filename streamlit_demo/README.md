@@ -73,3 +73,9 @@ Mở PowerShell tại thư mục gốc và chạy bằng môi trường vừa c�
 Trên Minato có thể thay đường dẫn Python bằng `F:\NT120-demo-env\Scripts\python.exe`. Trên Linux hoặc macOS đã kích hoạt môi trường, dùng `python`.
 
 `check_alibaba.py` chặn `fit()`, nạp lại mô hình và kiểm tra mẫu 180 giây, thứ hạng và cạnh chưa từng thấy. Khi đủ tệp đối chiếu, script kiểm tra thêm điểm và cờ trên toàn bộ validation/test. Nếu thiếu, script báo `SKIP` cho phần này. `check_demo.py` đối chiếu ba ca với ZIP RCAEval trong repo và thử dữ liệu người dùng tải lên.
+
+## Bổ sung demo RCA V2
+
+Demo so sánh V1 với V2a (temporal), V2b (graph coverage), V2c (kết hợp), giữ nguyên detector và checkpoint. Sau khi chạy hai detector ở Dữ liệu mẫu/Tải tệp mới hoặc nạp model Alibaba, xem **So sánh khoanh vùng V1 và V2**: Top 3 V1/V2c, bảng hạng toàn bộ năm phương pháp, thành phần A/P, cạnh đi vào/ra dự kiến và quan sát được. Với file đã chia cửa sổ, chọn đúng độ dài cửa sổ đầu vào (ví dụ RCAEval 5 giây, Alibaba 60 giây) và mốc căn theo lưới. Chưa có nhãn thật trên Alibaba nên thay đổi hạng không được diễn giải là tăng accuracy. Nhãn ca RCAEval chỉ đưa vào UI đối chiếu khi người dùng bật tùy chọn; ranking không dùng nhãn.
+
+Kiểm thử giữ nguyên `check_demo.py` và `check_alibaba.py`, bổ sung kiểm tra tập ứng viên V2 và điểm nằm trong [0,1]. Xem thêm [thiết kế](../docs/TV3_DEVELOPMENT_PLAN.md) và [kết quả](../docs/TV3_V2_RESULTS.md).
